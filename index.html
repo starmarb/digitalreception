@@ -1442,7 +1442,7 @@ function updateCountdown() {
   if (open) c.textContent = 'The digital gallery is open.';
   else {
     const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
-    c.textContent = `The digital gallery opens Dec 2 at 5 PM ET — in ${h ? h + ' h ' : ''}${m} min.`;
+    c.textContent = `The digital gallery opens Dec 2 at 5 PM ET, in ${h ? h + ' h ' : ''}${m} min.`;
   }
   $('#lEnter').hidden = !(open || isCreator());
   $('#lEnter').textContent = open ? 'Enter the gallery' : 'Enter the gallery (creator preview)';
