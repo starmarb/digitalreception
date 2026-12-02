@@ -6,13 +6,15 @@
   const cfg = window.FIREBASE_CONFIG || {}, CREATOR = String(window.CREATOR_EMAIL || '').trim().toLowerCase();
   const configured = cfg.apiKey && !/^PASTE/.test(cfg.apiKey);
   const mapErr = e => ({ code: e && e.code === 'permission-denied' ? 'invalid_argument' : e && e.code === 'unavailable' ? 'unavailable' : e && e.code === 'resource-exhausted' ? 'quota_exceeded' : 'invalid_argument', message: (e && e.message) || String(e) });
+  const SEED = window.SEED_CONFIG || null;
+  const seeded = (ref, s) => (SEED && ref.path === 'gallery/main' && !s.exists) ? { id: s.id, exists: true, data: () => JSON.parse(JSON.stringify(SEED)), metadata: s.metadata } : s;
   const wrapDoc = ref => ({
     id: ref.id, path: ref.path,
-    get: () => ref.get().catch(e => { throw mapErr(e); }),
+    get: () => ref.get().then(s => seeded(ref, s)).catch(e => { throw mapErr(e); }),
     set: d => ref.set(d).catch(e => { throw mapErr(e); }),
     update: d => ref.update(d).catch(e => { throw mapErr(e); }),
     delete: () => ref.delete().catch(e => { throw mapErr(e); }),
-    onSnapshot: (next, err) => ref.onSnapshot(next, e => err && err(mapErr(e)))
+    onSnapshot: (next, err) => ref.onSnapshot(s => next(seeded(ref, s)), e => err && err(mapErr(e)))
   });
   function banner(html, actions) {
     const b = document.createElement('div');

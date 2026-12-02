@@ -6,7 +6,7 @@ window.SEED_CONFIG = {
   "link": "",
   "photo": "",
   "title": "",
-  "works": "The works presented in this gallery were made for the undergraduate senior exhibition, \"Subsequently\" held in 32 Edgewood Gallery. \n\nI intend for this exhibition to be a place of peace, contemplation, and spiritual rejuvenation before we go back to our routine, busy lives overwhelmed by information and context."
+  "works": "The works presented in this gallery were made for the undergraduate senior exhibition, \"Subsequently...\" held in 32 Edgewood Gallery. \n\nI intend for this exhibition to be a place of peace, contemplation, and spiritual rejuvenation before we go back to our routine, busy lives overwhelmed by information and context."
  },
  "artworks": [],
  "backdrop": null,
