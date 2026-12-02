@@ -63,8 +63,8 @@ label.btn:hover{border-color:var(--ink)}
 @keyframes float{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-50px}}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px max(2vw,12px);pointer-events:none}
 .hud>*{pointer-events:auto}
-.brand{background:#fff;color:#111;padding:8px 14px;border-radius:12px;box-shadow:var(--shadow)}
-.brand b{font-weight:600;font-size:15px;display:block;line-height:1.2;letter-spacing:-.01em}
+.brand{color:#111;padding:6px 4px;text-shadow:0 0 12px rgba(255,255,255,.9),0 0 2px rgba(255,255,255,.9)}
+.brand b{font-weight:600;font-size:19px;display:block;line-height:1.1;letter-spacing:-.03em}
 .brand small{font-size:12px;color:#6e6e6e}
 #leaveBtn{box-shadow:var(--shadow)}
 .creator{position:absolute;left:max(2vw,12px);top:80px;width:min(280px,calc(100% - 24px));background:#fff;color:#111;border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:var(--shadow)}
@@ -117,14 +117,16 @@ body.fs #fsExit{display:grid}
 kbd.k{font:500 12px/1 Inter,sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border:1px solid rgba(0,0,0,.14);border-bottom-width:2px;border-radius:6px;background:#fafafa;color:#111}
 #help .done{margin-top:12px;width:100%;min-height:38px;font-size:14px}
 #help .touch{display:none}#help .mouse{display:contents}
-@media (pointer:coarse){#help .mouse{display:none}#help .touch{display:contents}}
+body.touch #help .mouse{display:none}body.touch #help .touch{display:contents}
 #joy{display:none;position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.12);touch-action:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#111;opacity:.75}
 #leaveBtn .short{display:none}
-@media(max-width:600px){.hud{flex-wrap:nowrap;padding:10px 10px;gap:6px}.brand{padding:7px 10px;border-radius:10px}.brand small:not(.cmode){display:none}.brand b{font-size:13px;white-space:nowrap}.hudr{gap:5px}.hudr>button{min-height:40px}#fsBtn,#mapBtn,#helpBtn{width:40px}#leaveBtn{padding:0 14px;font-size:14px}#leaveBtn .full{display:none}#leaveBtn .short{display:inline}.creator{top:64px}#help{top:64px}.toast{top:64px}}
-@media (pointer:coarse){#joy{display:block}#prompt{bottom:calc(160px + env(safe-area-inset-bottom))}}
+@media(max-width:600px){.hud{flex-wrap:nowrap;padding:10px 10px;gap:6px}.brand{padding:4px 2px}.brand small:not(.cmode){display:none}.brand b{font-size:16px;white-space:nowrap}.hudr{gap:5px}.hudr>button{min-height:40px}#fsBtn,#mapBtn,#helpBtn{width:40px}#leaveBtn{padding:0 14px;font-size:14px}#leaveBtn .full{display:none}#leaveBtn .short{display:inline}.creator{top:64px}#help{top:64px}.toast{top:64px}}
+body.touch #joy{display:block}body.touch .hint{display:none}
+body.touch #prompt{left:auto;right:14px;transform:none;bottom:calc(48px + env(safe-area-inset-bottom));max-width:calc(100% - 178px);white-space:normal;text-align:center;line-height:1.3;padding:11px 18px;border-radius:22px;font-size:14px}
+body.touch #prompt kbd{display:none}
 .note{position:absolute;right:max(2vw,12px);bottom:18px;max-width:320px;background:#fff;color:#111;box-shadow:var(--shadow);font-size:13px;padding:10px 14px;border-radius:12px;margin:0}
-@media (pointer:coarse){.note{bottom:auto;top:84px}}
+body.touch .note{bottom:auto;top:84px}
 
 /* artwork panel */
 #panel{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:5}
@@ -212,8 +214,8 @@ kbd.k{font:500 12px/1 Inter,sans-serif;min-width:24px;height:24px;padding:0 6px;
 .back{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:8px 16px 8px 10px;min-height:40px}
 .msggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;align-items:start}
 #mPad{width:100%;height:auto;aspect-ratio:720/460;border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
-.padtools{margin-top:8px}.padtools>button{min-height:36px;padding:4px 14px;font-size:14px}
-.padtools>button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.padtools{margin-top:10px;display:grid;gap:10px}.padtools .row{gap:8px}.padtools .row>button{min-height:36px;padding:4px 14px;font-size:14px}
+.padtools .row>button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 @media(max-width:760px){.msggrid{grid-template-columns:minmax(0,1fr)}#mText{height:120px}}
 #inbox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:6}
 .inboxsheet{grid-template-columns:minmax(0,1fr);width:min(720px,100%)}
@@ -239,16 +241,16 @@ body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
 .byebox{display:grid;gap:16px;justify-items:center;max-width:520px}
 .byebox h1{font-size:clamp(38px,6vw,56px)}
 .byebox p{margin:0;color:var(--mute);font-size:17px}
-.trail{position:relative;width:min(420px,80vw);height:150px;border-bottom:1px solid var(--line)}
-.trail img{position:absolute;bottom:0;height:120px;left:50%;animation:walk 3.2s ease-in-out infinite alternate}
+.trail{display:grid;justify-items:center;padding-bottom:6px}
+.trail img{display:block;height:150px;width:auto;filter:drop-shadow(0 10px 10px rgba(0,0,0,.12))}
 @keyframes walk{0%{transform:translateX(-120%) rotate(-3deg)}25%{transform:translateX(-80%) rotate(3deg) translateY(-6px)}50%{transform:translateX(-50%) rotate(-3deg)}75%{transform:translateX(-20%) rotate(3deg) translateY(-6px)}100%{transform:translateX(20%) rotate(-3deg)}}.ptools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;padding:12px max(3vw,14px) calc(14px + env(safe-area-inset-bottom))}
 .ptools label{display:flex;gap:8px;align-items:center;font-size:14px}
 .ptools .sw button{width:auto;height:auto;min-height:38px;padding:2px 10px;border-radius:999px;font-size:18px;outline-offset:0}
 .ptools .sw button[aria-pressed=true]{outline:0;background:var(--paper2);border-color:var(--ink)}
 .ptools .sw button:first-child{font-size:14px}
 #saveStatus{min-width:9ch}
-@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.stagecard{max-width:340px}.ptools{gap:8px 12px}.brand b{font-size:17px}.hud{flex-wrap:wrap}}
-@media (prefers-reduced-motion:reduce){.emo,.shake,.trail img{animation:none}}
+@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.stagecard{max-width:340px}.ptools{gap:8px 12px}}
+@media (prefers-reduced-motion:reduce){.emo,.shake{animation:none}}
 </style>
 </head>
 <body>
@@ -304,9 +306,11 @@ body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
         <dt><kbd class="k">M</kbd></dt><dd>Map &amp; catalog</dd>
       </span>
       <span class="touch">
-        <dt><kbd class="k">Joystick</kbd></dt><dd>Walk</dd>
+        <dt><kbd class="k">Joystick</kbd></dt><dd>Walk (bottom left)</dd>
         <dt><kbd class="k">Drag</kbd></dt><dd>Look around</dd>
-        <dt><kbd class="k">Tap</kbd></dt><dd>View an artwork</dd>
+        <dt><kbd class="k">Pinch</kbd></dt><dd>Zoom in and out</dd>
+        <dt><kbd class="k">Tap</kbd></dt><dd>View the artwork, or tap the black button</dd>
+        <dt><kbd class="k">Map</kbd></dt><dd>Map &amp; catalog (top right)</dd>
       </span>
     </dl>
     <button class="done" id="helpDone">Got it</button>
@@ -389,9 +393,9 @@ body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
       <label class="part"><b>Message</b><textarea id="mText" rows="9" maxlength="1500" placeholder="Write something…"></textarea></label>
       <div class="part"><b>Drawing</b>
         <canvas id="mPad" width="720" height="460" aria-label="Drawing pad"></canvas>
-        <div class="row padtools"><div class="sw" id="mColors" role="group" aria-label="Pen colour"></div>
-          <button type="button" id="mThin" aria-pressed="true">Thin</button><button type="button" id="mThick" aria-pressed="false">Thick</button>
-          <button type="button" id="mUndo">Undo</button><button type="button" id="mClear">Clear</button></div>
+        <div class="padtools"><div class="sw" id="mColors" role="group" aria-label="Pen colour"></div>
+          <div class="row"><button type="button" id="mThin" aria-pressed="true">Thin</button><button type="button" id="mThick" aria-pressed="false">Thick</button>
+          <button type="button" id="mUndo">Undo</button><button type="button" id="mClear">Clear</button></div></div>
       </div>
     </div>
     <div class="row"><button type="button" id="mSkip">Skip</button><button type="button" class="primary" id="mSend">Send to Sammi</button><span class="small" id="mStatus" aria-live="polite"></span></div>
@@ -442,7 +446,7 @@ body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
 
 <section id="bye" class="screen" hidden>
   <div class="byebox">
-    <div class="trail"><img id="byeHat" alt="Your hat heading off into the sunset"></div>
+    <div class="trail"><img id="byeHat" alt="Your cowboy hat"></div>
     <h1>Thanks for stopping by!</h1>
     <p id="byeText">You’ve left the reception. Your hat is saved in the group picture. Thanks for coming to Sammi’s Digital Exhibition!</p>
     <div class="row" style="justify-content:center">
@@ -463,6 +467,8 @@ body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
 <script>
 {
 const $ = s => document.querySelector(s);
+const IS_TOUCH = matchMedia('(pointer:coarse)').matches || (navigator.maxTouchPoints > 0 && !matchMedia('(any-pointer:fine)').matches);
+document.body.classList.toggle('touch', IS_TOUCH);
 const el = (tag, props = {}, kids = []) => {
   const n = document.createElement(tag);
   for (const k in props) {
@@ -744,6 +750,7 @@ let inboxOn = false;
 function applyMode() {
   $('#creator').hidden = !(isCreator() && S.assets);
   $('#cMode').hidden = !isCreator();
+  refreshAll();
   if (isCreator() && !inboxOn) startInbox();
   if (S.openArt) renderPanel(true);
   if (!$('#aboutv').hidden) renderAbout(true);
@@ -762,7 +769,8 @@ function refreshTitles() {
 function visitorCount() { let n = 0; for (const v of S.visitors.values()) if (v.name) n++; return n; }
 function refreshAll() {
   const n = visitorCount(), here = peers.size + (S.screen === 'game' ? 1 : 0);
-  $('#gCount').textContent = `${n} ${n === 1 ? 'visitor' : 'visitors'} so far` + (here > 1 ? ` · ${here} here now` : '');
+  $('#gCount').textContent = isCreator() ? `${n} ${n === 1 ? 'visitor' : 'visitors'} so far` + (here > 1 ? ` · ${here} here now` : '') : '';
+  $('#gCount').hidden = !isCreator();
   if (S.openArt) renderPanel(true);
   if (!$('#catalog').hidden) renderCatalog();
   refreshPhoto(); scheduleMural();
@@ -1270,19 +1278,27 @@ function bindGameInput() {
   });
   addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); if (!e.shiftKey) keys.delete('shift'); });
   addEventListener('blur', () => keys.clear());
-  const c = $('#gl'); let drag = null;
-  c.addEventListener('pointerdown', e => { if (typing(document.activeElement)) document.activeElement.blur(); drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId }; c.setPointerCapture(e.pointerId); });
+  const c = $('#gl'); let drag = null; const tp = new Map(); let pinch = 0;
+  c.addEventListener('pointerdown', e => {
+    if (typing(document.activeElement)) document.activeElement.blur();
+    tp.set(e.pointerId, [e.clientX, e.clientY]); c.setPointerCapture(e.pointerId);
+    if (tp.size === 2) { const [a, b] = [...tp.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); drag = null; return; }
+    drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId };
+  });
   c.addEventListener('pointermove', e => {
+    if (tp.has(e.pointerId)) tp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (tp.size === 2 && pinch) { const [a, b] = [...tp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); camS.dist = clamp(camS.dist * pinch / d, 1.4, 9); pinch = d; return; }
     if (!drag || drag.id !== e.pointerId) return;
     camS.yaw -= (e.clientX - drag.x) * .006; camS.pitch = clamp(camS.pitch + (e.clientY - drag.y) * .004, .08, 1.1);
     drag.x = e.clientX; drag.y = e.clientY;
   });
   c.addEventListener('pointerup', e => {
+    tp.delete(e.pointerId); if (tp.size < 2) pinch = 0;
     if (!drag) return;
     const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null;
     if (moved < 6) clickPick(e);
   });
-  c.addEventListener('pointercancel', () => { drag = null; });
+  c.addEventListener('pointercancel', e => { drag = null; tp.delete(e.pointerId); pinch = 0; });
   c.addEventListener('wheel', e => { e.preventDefault(); camS.dist = clamp(camS.dist + e.deltaY * .004, 1.4, 9); }, { passive: false });
   const j = $('#joy'), kn = $('#knob'); let jid = null;
   const jm = e => { const r = j.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, m = Math.min(1, Math.hypot(dx, dy) / 50), a = Math.atan2(dy, dx); joy.x = Math.cos(a) * m; joy.y = Math.sin(a) * m; kn.style.transform = `translate(${joy.x * 34}px,${joy.y * 34}px)`; };
@@ -1347,7 +1363,7 @@ function tick() {
   const n = S.openArt ? null : nearestArt();
   if (n !== nearby) {
     nearby = n; const p = $('#prompt'); p.hidden = !n; p.textContent = '';
-    if (n) { p.append(n === GP ? 'Pose for the group picture' : n === ABOUT ? 'Read about the works and the artist' : n === DOOR ? 'Leave gallery' : 'View “' + (n.title || 'Untitled') + '”'); if (matchMedia('(pointer:fine)').matches) p.append(el('kbd', { text: 'E' })); }
+    if (n) { p.append(n === GP ? 'Pose for the group picture' : n === ABOUT ? 'Read about the works and the artist' : n === DOOR ? 'Leave gallery' : 'View “' + (n.title || 'Untitled') + '”'); if (!IS_TOUCH) p.append(el('kbd', { text: 'E' })); }
   }
   updateClouds(dt);
   R.render(scene, cam);
