@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Reception</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: quiet and friendly — the artwork and the hats are the only colour
+   IDEA: a white-cube gallery furnished with simple 3D shapes; every visitor is a paper cowboy hat on legs
+   PICTURE: the live 3D room, your rotating hat on the way in, the group photo on the way out
+   COLOUR and TYPE: light only — white, soft grey, near-black; Inter
+   LAYOUT: full-bleed scenes, minimal white panels over them, stacked on phones */
+:root{color-scheme:light;--paper:#ffffff;--paper2:#f4f4f2;--ink:#111111;--mute:#6e6e6e;
+  --line:rgba(0,0,0,.1);--cobalt:#2f5bd3;--seal:#d23b32;--shadow:0 6px 24px rgba(0,0,0,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-weight:600;letter-spacing:-.025em;line-height:1.1;text-wrap:balance;margin:0}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:10px 20px;min-height:44px;font-size:15px}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:3px solid var(--cobalt);outline-offset:2px}
+.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.primary:hover{background:#333;border-color:#333}
+.danger{color:var(--seal);border-color:var(--seal)}
+input[type=text],input:not([type]),textarea{width:100%;font-size:16px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--paper);resize:vertical}
+label.btn{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--paper)}
+label.btn:hover{border-color:var(--ink)}
+.small{font-size:13px;color:var(--mute);margin:0}
+.screen{position:fixed;inset:0}
+[hidden]{display:none!important}
+
+/* entry */
+#entry{overflow:auto;background:rgba(255,255,255,.74);z-index:4}
+.entry{min-height:100%;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;padding:clamp(20px,5vw,64px) max(5vw,16px);max-width:1240px;margin:auto}
+.stagecard{position:relative;aspect-ratio:1;max-height:72vh;margin:auto;width:100%;background:radial-gradient(ellipse 34% 7% at 50% 80%,rgba(0,0,0,.1),transparent 70%),radial-gradient(circle at 50% 50%,#fff 0,rgba(255,255,255,.9) 38%,rgba(255,255,255,0) 68%)}
+#prev{position:absolute;inset:0;width:100%;height:100%}
+.card{display:grid;gap:14px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:18px;padding:clamp(20px,3vw,32px);box-shadow:var(--shadow)}
+.card h1{font-size:clamp(34px,5vw,50px)}
+.lede{margin:0;color:var(--mute);max-width:42ch;font-size:17px}
+.parts{display:grid;gap:12px;margin-top:4px}
+.part{display:grid;gap:6px}
+.part b{font-weight:500;font-size:13px;color:var(--mute)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.12)}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:28px;height:28px;padding:3px;border:0;border-radius:50%;background:conic-gradient(#e33,#eb3,#5c5,#3bd,#46e,#c4d,#e33);cursor:pointer;overflow:hidden}
+.sw input[type=color]::-webkit-color-swatch-wrapper{padding:0}.sw input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* game */
+#game{background:#f3f3f1}
+#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);white-space:nowrap;font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px;background:#fff;color:#111;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.tag.me{background:#111;color:#fff}
+.emo{position:absolute;left:0;top:0;font-size:34px;transform:translate(-50%,-100%);animation:float 2.4s ease-out forwards}
+@keyframes float{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-50px}}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px max(2vw,12px);pointer-events:none}
+.hud>*{pointer-events:auto}
+.brand{background:#fff;color:#111;padding:8px 14px;border-radius:12px;box-shadow:var(--shadow)}
+.brand b{font-weight:600;font-size:15px;display:block;line-height:1.2;letter-spacing:-.01em}
+.brand small{font-size:12px;color:#6e6e6e}
+#leaveBtn{box-shadow:var(--shadow)}
+.creator{position:absolute;left:max(2vw,12px);top:80px;width:min(280px,calc(100% - 24px));background:#fff;color:#111;border-radius:16px;padding:12px 14px;display:grid;gap:8px;box-shadow:var(--shadow)}
+.creator summary{cursor:pointer;font-size:14px;list-style:none;display:flex;justify-content:space-between}
+.creator summary::after{content:"＋"}.creator[open] summary::after{content:"－"}
+.creator .stack{display:grid;gap:8px;margin-top:8px}
+.creator input{background:#fff;color:#111}
+.creator label.btn,.creator button{background:#fff;color:#111;justify-content:center;font-size:14px}
+#prompt{position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111;color:#fff;border:0;padding:12px 22px;font-size:15px;box-shadow:var(--shadow);max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#prompt kbd{font:inherit;font-size:13px;border:1px solid rgba(255,255,255,.4);border-radius:6px;padding:1px 6px;margin-left:8px}
+.hudr{display:flex;gap:8px;align-items:center}
+#fsBtn{width:44px;padding:0;display:grid;place-items:center;background:#fff;box-shadow:var(--shadow)}
+#fsExit{display:none;position:absolute;right:max(2vw,12px);top:14px;width:40px;min-height:40px;padding:0;place-items:center;background:rgba(255,255,255,.7);border-color:transparent;z-index:3}
+#fsExit:hover{background:#fff}
+body.fs .hud,body.fs #creator,body.fs #help{display:none!important}
+body.fs #fsExit{display:grid}
+#mapBtn{width:44px;padding:0;display:grid;place-items:center;background:#fff;box-shadow:var(--shadow)}
+#mapBtn:hover svg{transform:rotate(-6deg) scale(1.06)}#mapBtn svg{transition:transform .2s}
+#catalog{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:6}
+.catsheet{grid-template-columns:minmax(0,1fr);width:min(860px,100%)}
+.catsheet .pside{gap:12px}
+.catmap{width:100%;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:10px}
+#catMap{display:block;width:100%;height:auto}
+#catMap .wall{fill:none;stroke:#8a8a87;stroke-width:.09;stroke-linecap:round}
+#catMap .solid{fill:#d6d6d3;stroke:#8a8a87;stroke-width:.03}
+#catMap .lbl{font:400 .3px Inter,sans-serif;fill:#8a8a87}
+#catMap .pin{cursor:pointer}
+#catMap .pin circle{fill:#111;transition:r .15s}
+#catMap .pin text{font:600 .26px Inter,sans-serif;fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+#catMap .pin.place circle{fill:#fff;stroke:#111;stroke-width:.04}
+#catMap .pin.place text{fill:#111}
+#catMap .pin:hover circle,#catMap .pin:focus circle{fill:var(--cobalt)}
+#catMap .pin.place:hover circle{fill:#eef}
+#catMap .you{fill:#e8643c;stroke:#fff;stroke-width:.05}
+.catlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 16px}
+.catlist button{all:unset;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px;border-radius:10px;width:100%;box-sizing:border-box}
+.catlist button:hover,.catlist button:focus-visible{background:var(--paper2)}
+.catlist .n{width:24px;height:24px;border-radius:50%;background:#111;color:#fff;font:600 12px/24px Inter,sans-serif;text-align:center}
+.catlist .place .n{background:#fff;color:#111;box-shadow:inset 0 0 0 1.5px #111}
+.catlist b{display:block;font-weight:600;font-size:15px}
+.catlist small{display:block;color:var(--mute);font-size:13px;margin-top:1px}
+#helpBtn{width:44px;padding:0;font-weight:600;background:#fff;box-shadow:var(--shadow)}
+#helpBtn[aria-expanded=true]{background:#111;color:#fff;border-color:#111}
+#help{position:absolute;right:max(2vw,12px);top:72px;width:min(300px,calc(100% - 24px));background:#fff;color:#111;border-radius:14px;padding:16px 18px 14px;box-shadow:var(--shadow);transition:opacity .25s,transform .25s}
+#help.fade{opacity:0;transform:translateY(-6px);pointer-events:none}
+#help h3{font-size:15px;margin:0 0 10px}
+#help dl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;margin:0;align-items:center}
+#help dt{display:flex;gap:3px;flex-wrap:wrap}
+#help dd{margin:0;font-size:14px;color:#444}
+kbd.k{font:500 12px/1 Inter,sans-serif;min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border:1px solid rgba(0,0,0,.14);border-bottom-width:2px;border-radius:6px;background:#fafafa;color:#111}
+#help .done{margin-top:12px;width:100%;min-height:38px;font-size:14px}
+#help .touch{display:none}
+@media (pointer:coarse){#help .mouse{display:none}#help .touch{display:contents}}
+#joy{display:none;position:absolute;left:22px;bottom:calc(22px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.6);border:1px solid rgba(0,0,0,.12);touch-action:none}
+#knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#111;opacity:.75}
+@media (pointer:coarse){#joy{display:block}#prompt{bottom:calc(160px + env(safe-area-inset-bottom))}}
+.note{position:absolute;right:max(2vw,12px);bottom:18px;max-width:320px;background:#fff;color:#111;box-shadow:var(--shadow);font-size:13px;padding:10px 14px;border-radius:12px;margin:0}
+@media (pointer:coarse){.note{bottom:auto;top:84px}}
+
+/* artwork panel */
+#panel{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:5}
+.sheet{position:relative;background:var(--paper);color:var(--ink);border-radius:16px;width:min(1100px,100%);max-height:calc(100vh - 32px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);overflow:hidden;box-shadow:var(--shadow)}
+.pimg{margin:0;background:var(--paper2);display:grid;place-items:center;padding:clamp(14px,3vw,36px) clamp(14px,3vw,36px) 64px;min-height:300px;position:relative;overflow:hidden;touch-action:none;cursor:zoom-in;user-select:none}
+.pimg.zoomed{cursor:grab}.pimg.zoomed:active{cursor:grabbing}
+.pimg.model{padding:0;cursor:grab}
+.pimg.hasSlides{min-height:min(72vh,680px)}
+#pModel{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pframe{transform-origin:50% 50%;will-change:transform}
+.snav{position:absolute;top:50%;transform:translateY(-50%);width:44px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.92);z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+#sPrev{left:14px}#sNext{right:14px}
+.slides{position:absolute;left:14px;top:14px;display:flex;gap:6px;z-index:2;max-width:calc(100% - 28px);overflow-x:auto;padding:2px}
+.slides button{width:44px;height:44px;min-height:0;padding:0;border-radius:8px;overflow:hidden;background:#fff;font-weight:600;font-size:13px;flex:none;border:2px solid transparent;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.slides button img{width:100%;height:100%;object-fit:cover;display:block}
+.slides button[aria-current=true]{border-color:#111}
+.ztools{position:absolute;left:14px;bottom:14px;display:flex;gap:6px;align-items:center;z-index:2}
+.ztools button{min-height:36px;min-width:36px;padding:0 12px;background:#fff;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.ztools .small{margin-left:6px}
+#aboutv{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:6}
+.aboutsheet{grid-template-columns:minmax(0,1fr);width:min(980px,100%)}
+.aboutsheet .pside{padding:30px clamp(20px,3vw,40px) 26px;gap:18px}
+.aboutsheet h2{font-size:clamp(28px,3.4vw,40px)}
+.acols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+.acols h3{font-size:18px;margin-bottom:8px}
+.atext{margin:0;white-space:pre-wrap;line-height:1.65;color:#333}
+.aname{margin:0 0 6px;font-weight:600}
+#aPhoto{display:block;width:min(220px,100%);border-radius:10px;margin-bottom:10px}
+#aLink a{color:var(--cobalt)}
+@media(max-width:700px){.acols{grid-template-columns:minmax(0,1fr)}}
+.pframe{position:relative;display:inline-block;line-height:0;max-width:100%;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+#pMark{position:absolute;border:2px solid #fff;box-shadow:0 0 0 2px #111,0 0 0 9999px rgba(0,0,0,.28);border-radius:3px;pointer-events:none}
+.pimg img{max-width:100%;max-height:calc(100vh - 110px);object-fit:contain;background:#fff}
+.pside{padding:26px 24px 20px;display:flex;flex-direction:column;gap:14px;overflow:auto;max-height:calc(100vh - 32px)}
+.pside h2{font-size:clamp(24px,2.6vw,32px);padding-right:44px}
+#pDesc{margin:0;color:#333;white-space:pre-wrap;line-height:1.6}
+#pDesc.soon{color:var(--mute);font-style:italic}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;padding:0;font-size:24px;line-height:1;z-index:2}
+.reacts{display:flex;flex-wrap:wrap;gap:8px}
+.reacts button{padding:6px 12px;font-size:18px;display:inline-flex;gap:6px;align-items:center}
+.reacts button span{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.reacts button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.reacts button[aria-pressed=true] span{color:var(--paper)}
+.pside h3{font-size:17px;display:flex;gap:8px;align-items:baseline}
+.pside h3 span{font-weight:400;font-size:14px;color:var(--mute)}
+#pComments{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#pComments li{border-top:1px solid var(--line);padding-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+#pComments img{width:34px;height:34px;object-fit:contain}
+#pComments b{font-weight:400;font-size:14px}
+#pComments time{font-size:13px;color:var(--mute);margin-left:6px}
+#pComments p{margin:2px 0 0;overflow-wrap:anywhere;white-space:pre-wrap}
+#pComments .del{min-height:32px;padding:2px 10px;font-size:13px}
+.empty{color:var(--mute);font-size:14px;margin:0}
+#pForm{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;position:sticky;bottom:-20px;background:var(--paper);padding:8px 0 20px;margin-top:auto}
+.edit{border:1px solid var(--line);background:var(--paper2);border-radius:12px;padding:12px;display:grid;gap:10px}
+.edit label{display:grid;gap:4px;font-size:14px}
+.edit .row button,.edit .row label.btn{min-height:38px;padding:6px 12px;font-size:14px}
+@media(max-width:760px){.sheet{grid-template-columns:minmax(0,1fr);overflow:auto}.pimg{min-height:0}.pimg img{max-height:46vh}.pside{max-height:none;overflow:visible}}
+
+/* group photo */
+#photo{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper)}
+.pbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px max(3vw,14px)}
+.pbar h2{font-size:clamp(24px,3vw,34px)}
+.pwrap{display:grid;place-items:center;padding:0 max(3vw,14px);min-height:0}
+#pcol{width:min(100%,calc((100vh - 270px) * var(--ar,1.6)))}
+.pdesc{margin:10px 0 0;color:var(--mute)}
+#stage{position:relative;width:100%;aspect-ratio:var(--ar,1.6);border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#fff;touch-action:none;user-select:none}
+#backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.person{position:absolute;transform-origin:50% 100%;pointer-events:none}
+.person img{display:block;width:100%;height:auto;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.22))}
+.person .nm{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font-size:clamp(10px,1.1vw,12px);font-weight:500;background:rgba(255,255,255,.92);color:#111;padding:1px 8px;border-radius:999px;margin-top:2px}
+.person .he{position:absolute;left:50%;top:-4%;transform:translate(-50%,-100%);font-size:clamp(16px,2.6vw,34px)}
+.person.mine{pointer-events:auto;cursor:grab}
+.person.mine .nm{background:#111;color:#fff}
+.person.mine.drag{cursor:grabbing}
+.person.mine img{outline:2px dashed rgba(40,70,163,.0)}
+.person.mine.unsaved img{outline:1px dashed rgba(0,0,0,.35);outline-offset:4px;border-radius:6px}
+.pbar p{margin:4px 0 0;color:var(--mute)}
+.rot{position:absolute;left:calc(100% + 2px);top:-8px;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);font-size:16px;line-height:1;cursor:grab;pointer-events:auto;touch-action:none}
+.rot:active{cursor:grabbing}
+#msg{overflow:auto;background:var(--paper)}
+.msgbox{max-width:1120px;margin:auto;padding:clamp(20px,4vw,56px) max(4vw,16px);display:grid;gap:16px}
+.msgbox h1{font-size:clamp(28px,4vw,44px)}
+.msgbox .lede{margin-top:-6px}
+.back{justify-self:start;display:inline-flex;align-items:center;gap:6px;padding:8px 16px 8px 10px;min-height:40px}
+.msggrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:22px;align-items:start}
+#mPad{width:100%;height:auto;aspect-ratio:720/460;border:1px solid var(--line);border-radius:10px;background:#fff;touch-action:none;cursor:crosshair;display:block}
+.padtools{margin-top:8px}.padtools>button{min-height:36px;padding:4px 14px;font-size:14px}
+.padtools>button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+@media(max-width:760px){.msggrid{grid-template-columns:minmax(0,1fr)}}
+#inbox{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;padding:16px;z-index:6}
+.inboxsheet{grid-template-columns:minmax(0,1fr);width:min(720px,100%)}
+#iList{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+#iList li{border-top:1px solid var(--line);padding-top:12px}
+#iList time{font-size:13px;color:var(--mute);margin-left:8px}
+#iList p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#iList img{display:block;margin-top:8px;max-width:100%;border:1px solid var(--line);border-radius:8px}
+.toast{position:absolute;left:50%;top:80px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;margin:0;font-size:14px;box-shadow:var(--shadow);z-index:3}
+#landing{overflow:auto;background:linear-gradient(90deg,rgba(255,255,255,.88) 0,rgba(255,255,255,.62) 38%,rgba(255,255,255,0) 72%);z-index:4}
+.lcard{max-width:540px;margin:0;padding:clamp(28px,6vh,72px) max(5vw,20px);display:grid;gap:16px;min-height:100%;align-content:center}
+.lcard h1{font-size:clamp(34px,5vw,54px)}
+.lcard .lede{color:#2d2d2b;max-width:none}
+.lcount{margin:0;font-size:14px;color:var(--mute)}
+#lEnter{justify-self:start}
+.lform{display:grid;gap:12px;margin-top:10px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:16px;padding:18px}
+.lform h2{font-size:20px}
+body.landingmode .hud,body.landingmode #creator,body.landingmode #help,body.landingmode #prompt,body.landingmode #joy,body.landingmode #labels,body.landingmode #note,body.landingmode #fsExit,body.landingmode #toast{display:none!important}
+body.landingmode #gl{filter:blur(2.5px);transform:scale(1.02)}
+@media(max-width:700px){#landing{background:linear-gradient(180deg,rgba(255,255,255,.5) 0,rgba(255,255,255,.9) 45%)}.lcard{align-content:end}}
+.cmode{display:block;color:var(--cobalt)!important;font-weight:600}
+#bye{display:grid;place-items:center;text-align:center;background:var(--paper);padding:24px}
+.byebox{display:grid;gap:16px;justify-items:center;max-width:520px}
+.byebox h1{font-size:clamp(38px,6vw,56px)}
+.byebox p{margin:0;color:var(--mute);font-size:17px}
+.trail{position:relative;width:min(420px,80vw);height:150px;border-bottom:1px solid var(--line)}
+.trail img{position:absolute;bottom:0;height:120px;left:50%;animation:walk 3.2s ease-in-out infinite alternate}
+@keyframes walk{0%{transform:translateX(-120%) rotate(-3deg)}25%{transform:translateX(-80%) rotate(3deg) translateY(-6px)}50%{transform:translateX(-50%) rotate(-3deg)}75%{transform:translateX(-20%) rotate(3deg) translateY(-6px)}100%{transform:translateX(20%) rotate(-3deg)}}.ptools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;padding:12px max(3vw,14px) calc(14px + env(safe-area-inset-bottom))}
+.ptools label{display:flex;gap:8px;align-items:center;font-size:14px}
+.ptools .sw button{width:auto;height:auto;min-height:38px;padding:2px 10px;border-radius:999px;font-size:18px;outline-offset:0}
+.ptools .sw button[aria-pressed=true]{outline:0;background:var(--paper2);border-color:var(--ink)}
+.ptools .sw button:first-child{font-size:14px}
+#saveStatus{min-width:9ch}
+@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr)}.stagecard{max-width:340px}.ptools{gap:8px 12px}.brand b{font-size:17px}.hud{flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.emo,.shake,.trail img{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="entry" class="screen">
+  <div class="entry">
+    <div class="stagecard"><canvas id="prev" width="720" height="720" aria-label="Preview of your hat avatar"></canvas></div>
+    <form id="entryForm" class="card" autocomplete="off">
+      <h1 id="eTitle">Digital Reception</h1>
+      <p class="lede">Welcome to Sammi’s Digital Exhibition! Choose your cowboy hat to explore.</p>
+      <label for="nameIn" class="part"><b>Your name</b>
+        <input id="nameIn" maxlength="32" placeholder="How others will see you"></label>
+      <div class="parts" id="parts"></div>
+      <div class="row">
+        <button type="button" id="surprise">Surprise me</button>
+        <button class="primary" id="enterBtn">Enter gallery</button>
+      </div>
+      <p class="small" id="entryNote">Connecting…</p>
+    </form>
+  </div>
+</section>
+
+<section id="game" class="screen" hidden>
+  <canvas id="gl"></canvas>
+  <div id="labels"></div>
+  <header class="hud">
+    <div class="brand"><b id="gTitle">Digital Reception</b><small id="gCount"></small><small id="cMode" class="cmode" hidden>Creator mode</small></div>
+    <div class="hudr"><button id="fsBtn" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><button id="mapBtn" aria-label="Map and catalog of the works" title="Map & catalog" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3.5 6.2l5-2 7 2 5-2v13.6l-5 2-7-2-5 2z" fill="#fff" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8.5 4.2v13.6M15.5 6.2v13.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M12 13.6s-2.6-2.3-2.6-4.1a2.6 2.6 0 015.2 0c0 1.8-2.6 4.1-2.6 4.1z" fill="#e8643c" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="9.5" r=".9" fill="#fff"/></svg></button><button id="helpBtn" aria-label="Show controls" aria-expanded="false" aria-controls="help">?</button><button id="leaveBtn" class="primary">Leave gallery</button></div>
+  </header>
+  <details id="creator" class="creator" hidden>
+    <summary>Creator tools</summary>
+    <div class="stack">
+      <p class="small">You’re in creator mode. Visitors use the same link without <b>#creator</b> and never see these tools.</p>
+      <button type="button" id="cPreview">Preview the invite page</button>
+      <label class="btn">Add artwork here<input type="file" id="cAdd" accept="image/*" hidden></label>
+      <label class="btn">Group-photo backdrop<input type="file" id="cBack" accept="image/*" hidden></label>
+      <button type="button" id="cInbox" hidden>Messages for you</button>
+      <p class="small" id="cStatus">New pieces hang a few steps in front of you. Open any piece to move, turn, resize or remove it.</p>
+    </div>
+  </details>
+  <button id="fsExit" aria-label="Exit full screen" title="Exit full screen"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button id="prompt" hidden></button>
+  <p id="toast" class="toast" role="status" hidden></p>
+  <div id="help" class="fade" role="dialog" aria-label="Controls" aria-hidden="true">
+    <h3>Controls</h3>
+    <dl>
+      <span class="mouse" style="display:contents">
+        <dt><kbd class="k">W</kbd><kbd class="k">A</kbd><kbd class="k">S</kbd><kbd class="k">D</kbd></dt><dd>Walk (or arrow keys)</dd>
+        <dt><kbd class="k">Shift</kbd></dt><dd>Run</dd>
+        <dt><kbd class="k">Drag</kbd></dt><dd>Look around</dd>
+        <dt><kbd class="k">Scroll</kbd></dt><dd>Zoom in and out</dd>
+        <dt><kbd class="k">E</kbd></dt><dd>View the artwork in front of you</dd>
+        <dt><kbd class="k">M</kbd></dt><dd>Map &amp; catalog</dd>
+      </span>
+      <span class="touch">
+        <dt><kbd class="k">Joystick</kbd></dt><dd>Walk</dd>
+        <dt><kbd class="k">Drag</kbd></dt><dd>Look around</dd>
+        <dt><kbd class="k">Tap</kbd></dt><dd>View an artwork</dd>
+      </span>
+    </dl>
+    <button class="done" id="helpDone">Got it</button>
+  </div>
+  <div id="joy"><div id="knob"></div></div>
+  <p id="note" class="note" hidden></p>
+</section>
+
+<div id="panel" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <button class="x" id="pClose" aria-label="Close">×</button>
+    <figure class="pimg"><span class="pframe"><img id="pImg" alt="" draggable="false"><span id="pMark" hidden></span></span><canvas id="pModel" hidden></canvas>
+      <button type="button" class="snav" id="sPrev" aria-label="Previous" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button type="button" class="snav" id="sNext" aria-label="Next" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <div class="slides" id="pSlides" hidden></div>
+      <div class="ztools"><button type="button" id="zOut" aria-label="Zoom out">−</button><button type="button" id="zIn" aria-label="Zoom in">+</button><button type="button" id="zFit">Fit</button><span id="zHint" class="small"></span></div></figure>
+    <div class="pside">
+      <h2 id="pTitle"></h2>
+      <p id="pDesc"></p>
+      <div class="reacts" id="pReacts"></div>
+      <div id="pEdit" class="edit" hidden>
+        <p class="small">Creator tools for this piece</p>
+        <label>Title<input id="eT" maxlength="80"></label>
+        <label>Description<textarea id="eD" rows="4" maxlength="1200"></textarea></label>
+        <div class="row upl">
+          <button type="button" data-a="here">Hang where I'm standing</button>
+          <button type="button" data-a="rl">Turn left</button>
+          <button type="button" data-a="rr">Turn right</button>
+          <button type="button" data-a="sm">Smaller</button>
+          <button type="button" data-a="lg">Bigger</button>
+        </div>
+        <div class="row upl">
+          <label class="btn">Replace image<input type="file" id="eFile" accept="image/*" hidden></label>
+          <button type="button" data-a="rm" class="danger">Remove</button>
+        </div>
+      </div>
+      <h3>Comments <span id="pCount"></span></h3>
+      <ol id="pComments"></ol>
+      <form id="pForm">
+        <textarea id="pText" rows="2" maxlength="500" placeholder="Leave a note for the artist…" aria-label="Your comment"></textarea>
+        <button class="primary">Post</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<section id="landing" class="screen" hidden>
+  <div class="lcard">
+    <h1>Welcome to Sammi’s Digital Reception!</h1>
+    <p class="lede">Come see the works in person at the reception taking place at 32 Edgewood Avenue on Dec 2, 5–7 PM. If you can’t make it, feel free to hop in during or after the reception to see the works from your digital device.</p>
+    <p class="lcount" id="lCount"></p>
+    <button type="button" class="primary" id="lEnter" hidden>Enter the gallery</button>
+    <form id="lForm" class="lform" autocomplete="off">
+      <h2>Leave a message for Sammi in the meantime?</h2>
+      <label class="part"><b>Your name</b><input id="lName" maxlength="32" placeholder="Your name"></label>
+      <label class="part"><b>Message</b><textarea id="lText" rows="4" maxlength="1500" placeholder="Write something…"></textarea></label>
+      <div class="row"><button class="primary" id="lSend">Send</button><span class="small" id="lStatus" aria-live="polite"></span></div>
+    </form>
+  </div>
+</section>
+
+<section id="photo" class="screen" hidden>
+  <header class="pbar">
+    <h2>Group Picture!</h2>
+    <button id="backBtn">Back to gallery</button>
+  </header>
+  <div class="pwrap"><div class="pcol" id="pcol"><div id="stage"><img id="backdrop" alt="Group photo backdrop"><div id="people"></div></div><p class="pdesc">Place your cowboy hat in the group picture to celebrate everyone who visited the exhibition.</p></div></div>
+  <div class="ptools">
+    <div class="sw" id="pEmo" role="group" aria-label="Hold an emote"></div>
+    <button class="primary" id="pSave">Save my spot</button>
+    <span class="small" id="saveStatus" aria-live="polite"></span>
+  </div>
+</section>
+
+<section id="msg" class="screen" hidden>
+  <div class="msgbox">
+    <button type="button" class="back" id="mBack" aria-label="Back to gallery"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+    <h1>Adios, pardner.</h1>
+    <p class="lede">Leave a message before you go!</p>
+    <div class="msggrid">
+      <label class="part"><b>Message</b><textarea id="mText" rows="9" maxlength="1500" placeholder="Write something…"></textarea></label>
+      <div class="part"><b>Drawing</b>
+        <canvas id="mPad" width="720" height="460" aria-label="Drawing pad"></canvas>
+        <div class="row padtools"><div class="sw" id="mColors" role="group" aria-label="Pen colour"></div>
+          <button type="button" id="mThin" aria-pressed="true">Thin</button><button type="button" id="mThick" aria-pressed="false">Thick</button>
+          <button type="button" id="mUndo">Undo</button><button type="button" id="mClear">Clear</button></div>
+      </div>
+    </div>
+    <div class="row"><button type="button" id="mSkip">Skip</button><button type="button" class="primary" id="mSend">Send to Sammi</button><span class="small" id="mStatus" aria-live="polite"></span></div>
+  </div>
+</section>
+
+<div id="inbox" hidden>
+  <div class="sheet inboxsheet" role="dialog" aria-modal="true" aria-labelledby="iTitle">
+    <button class="x" id="iClose" aria-label="Close">×</button>
+    <div class="pside"><h2 id="iTitle">Messages for you</h2><ol id="iList"></ol></div>
+  </div>
+</div>
+
+<div id="catalog" hidden>
+  <div class="sheet catsheet" role="dialog" aria-modal="true" aria-labelledby="catTitle">
+    <button class="x" id="catClose" aria-label="Close">×</button>
+    <div class="pside">
+      <h2 id="catTitle">Map &amp; catalog</h2>
+      <p class="small">Tap a number or a title to walk straight to it.</p>
+      <div class="catmap"><svg id="catMap" role="img" aria-label="Floor plan of the gallery"></svg></div>
+      <ol id="catList" class="catlist"></ol>
+    </div>
+  </div>
+</div>
+
+<div id="aboutv" hidden>
+  <div class="sheet aboutsheet" role="dialog" aria-modal="true" aria-labelledby="aTitle">
+    <button class="x" id="aClose" aria-label="Close">×</button>
+    <div class="pside">
+      <h2 id="aTitle"></h2>
+      <div class="acols">
+        <section><h3>About the works</h3><p id="aWorks" class="atext"></p></section>
+        <section><h3>About the artist</h3><img id="aPhoto" hidden><p id="aName" class="aname"></p><p id="aBio" class="atext"></p><p id="aLink"></p></section>
+      </div>
+      <form id="aEdit" class="edit" hidden autocomplete="off">
+        <p class="small">Creator tools — edit what appears on the wall and here</p>
+        <label>Exhibition title<input id="aeTitle" maxlength="100"></label>
+        <label>About the works<textarea id="aeWorks" rows="7" maxlength="5000" placeholder="Write about the works…"></textarea></label>
+        <label>Artist name<input id="aeArtist" maxlength="80"></label>
+        <label>About the artist<textarea id="aeBio" rows="6" maxlength="5000" placeholder="Write about yourself…"></textarea></label>
+        <label>Link (website or Instagram)<input id="aeLink" maxlength="300" placeholder="https://"></label>
+        <div class="row"><label class="btn">Artist photo<input type="file" id="aePhoto" accept="image/*" hidden></label><button type="button" id="aeRmPhoto" hidden>Remove photo</button></div>
+        <div class="row"><button class="primary">Save</button><span class="small" id="aStatus" aria-live="polite"></span></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<section id="bye" class="screen" hidden>
+  <div class="byebox">
+    <div class="trail"><img id="byeHat" alt="Your hat heading off into the sunset"></div>
+    <h1>Adios, partner!</h1>
+    <p id="byeText">You’ve left the reception. Your hat is saved in the group picture. Thanks for coming to Sammi’s Digital Exhibition!</p>
+    <div class="row" style="justify-content:center">
+      <button id="byePhoto">See the group picture</button>
+      <button class="primary" id="againBtn">Enter again</button>
+    </div>
+  </div>
+</section>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="seed.js"></script>
+<script src="backend.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const el = (tag, props = {}, kids = []) => {
+  const n = document.createElement(tag);
+  for (const k in props) {
+    if (k === 'class') n.className = props[k];
+    else if (k === 'text') n.textContent = props[k];
+    else if (k.startsWith('on')) n.addEventListener(k.slice(2), props[k]);
+    else n.setAttribute(k, props[k]);
+  }
+  for (const c of [].concat(kids)) if (c != null) n.append(c);
+  return n;
+};
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rid = () => Math.random().toString(36).slice(2, 10);
+const HEX = /^#[0-9a-f]{6}$/i;
+const EMOTES = ['❤️', '😮', '😂', '🥹', '👏', '🔥'];
+const PALETTE = [['#efe6d3','paper white'],['#1b1814','black'],['#c8312b','red'],['#2846a3','blue'],['#e2b53b','yellow'],['#3d7a4a','green'],['#e58fa0','pink'],['#8a5a3b','brown'],['#6b4fa0','purple'],['#f07c2c','orange']];
+const PARTS = [['crown','Crown'],['band','Band'],['brim','Brim']];
+const DEF_COLORS = { crown: '#efe6d3', band: '#c8312b', brim: '#efe6d3' };
+const DEF_TITLE = 'Digital Reception';
+
+const OPEN_AT = Date.UTC(2026, 11, 2, 22, 0, 0); // Dec 2, 5 PM Eastern
+const S = {
+  db: null, user: null, room: null, assets: null,
+  uid: null, canEdit: false, canWrite: true, online: false,
+  config: { title: '', artworks: [], backdrop: null },
+  visitors: new Map(),
+  me: { name: '', colors: { ...DEF_COLORS }, comments: [], reacts: {}, photo: null, joined: 0 },
+  screen: 'entry', openArt: null, typed: false, creatorMode: location.hash === '#creator'
+};
+
+/* ---------- sanitising shared data ---------- */
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+const num = (v, a, b, d) => typeof v === 'number' && isFinite(v) ? clamp(v, a, b) : d;
+function cleanColors(c) {
+  const o = { ...DEF_COLORS };
+  if (c && typeof c === 'object') for (const [k] of PARTS) if (HEX.test(c[k])) o[k] = c[k];
+  return o;
+}
+function cleanVisitor(d) {
+  d = d || {};
+  const comments = Array.isArray(d.comments) ? d.comments.filter(c => c && typeof c.text === 'string' && typeof c.art === 'string').slice(-300).map(c => ({ id: str(c.id, 20) || rid(), art: str(c.art, 40), text: str(c.text, 500), t: num(c.t, 0, 9e15, 0) })) : [];
+  const reacts = {};
+  if (d.reacts && typeof d.reacts === 'object') for (const k in d.reacts) if (Array.isArray(d.reacts[k])) reacts[str(k, 40)] = d.reacts[k].filter(e => EMOTES.includes(e));
+  let photo = null;
+  if (d.photo && typeof d.photo === 'object') photo = { x: num(d.photo.x, 0, 100, 50), y: num(d.photo.y, 0, 100, 90), s: num(d.photo.s, .6, 1.6, 1), tilt: num(d.photo.tilt, -180, 180, 0), emote: EMOTES.includes(d.photo.emote) ? d.photo.emote : '', t: num(d.photo.t, 0, 9e15, 0) };
+  return { name: str(d.name, 32).trim(), colors: cleanColors(d.colors), comments, reacts, photo, joined: num(d.joined, 0, 9e15, 0) };
+}
+function cleanConfig(d) {
+  d = d || {};
+  const arts = Array.isArray(d.artworks) ? d.artworks.filter(a => a && typeof a.id === 'string').slice(0, 80).map(a => ({
+    id: str(a.id, 40), asset: str(a.asset, 120), title: str(a.title, 80), desc: str(a.desc, 1200),
+    x: num(a.x, -15, 3.92, 0), z: num(a.z, -3.5, 3.6, 0), rot: num(a.rot, -100, 100, 0),
+    w: num(a.w, .6, 8, 2.6), ar: num(a.ar, .1, 10, 1)
+  })) : [];
+  const meta = {};
+  if (d.meta && typeof d.meta === 'object') for (const k in d.meta) { const m = d.meta[k]; if (m && typeof m === 'object') meta[str(k, 40)] = { title: str(m.title, 80), desc: str(m.desc, 1200) }; }
+  for (const k in meta) if (!meta[k].title) delete meta[k].title;
+  const ab = d.about && typeof d.about === 'object' ? d.about : {};
+  const about = { title: str(ab.title, 100), works: str(ab.works, 5000), artist: str(ab.artist, 80), bio: str(ab.bio, 5000), link: str(ab.link, 300), photo: typeof ab.photo === 'string' ? ab.photo.slice(0, 120) : '' };
+  return { title: str(d.title, 60), meta, about, artworks: arts, backdrop: typeof d.backdrop === 'string' ? d.backdrop.slice(0, 120) : null };
+}
+const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+const blobUrl = id => '/_blob/' + encodeURIComponent(id);
+
+/* ---------- hanji textures ---------- */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hanjiCanvas(w, h, base, fiber, n, seed = 7) {
+  const r = rng(seed), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(255,255,255,${r() * .1})`; g.beginPath(); g.arc(r() * w, r() * h, r() * w * .14, 0, 7); g.fill(); }
+  for (let i = 0; i < 30; i++) { g.fillStyle = `rgba(120,90,50,${r() * .04})`; g.beginPath(); g.arc(r() * w, r() * h, r() * w * .1, 0, 7); g.fill(); }
+  g.strokeStyle = fiber;
+  for (let i = 0; i < n; i++) {
+    g.lineWidth = .4 + r() * 1.2; g.globalAlpha = .06 + r() * .22;
+    const x = r() * w, y = r() * h, a = r() * 6.28, l = 6 + r() * 42;
+    g.beginPath(); g.moveTo(x, y);
+    g.quadraticCurveTo(x + Math.cos(a + .7) * l * .5, y + Math.sin(a + .7) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+  g.globalAlpha = 1; return c;
+}
+let _hanjiTex = null;
+function hanjiTex() {
+  if (!_hanjiTex) { _hanjiTex = new THREE.CanvasTexture(hanjiCanvas(256, 256, '#ffffff', '#9c8a70', 500, 3)); _hanjiTex.wrapS = _hanjiTex.wrapT = THREE.RepeatWrapping; _hanjiTex.encoding = THREE.sRGBEncoding; }
+  return _hanjiTex;
+}
+
+/* ---------- the avatar: a hanji cowboy hat on legs ---------- */
+function deform(geo, fn) {
+  const p = geo.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); fn(v); p.setXYZ(i, v.x, v.y, v.z); }
+  p.needsUpdate = true; geo.computeVertexNormals(); return geo;
+}
+let HAT_GEO = null;
+function hatGeo() {
+  if (HAT_GEO) return HAT_GEO;
+  const V = (x, y) => new THREE.Vector2(x, y);
+  const crown = deform(new THREE.LatheGeometry([V(0, .66), V(.15, .655), V(.26, .625), V(.33, .53), V(.365, .35), V(.39, .15), V(.405, 0)], 44), v => {
+    v.z *= .82;
+    if (v.y > .38) { const k = Math.max(0, 1 - Math.abs(v.x) / .2); v.y -= .12 * k * ((v.y - .38) / .28); }
+    if (v.z > 0 && v.y > .3) v.x *= 1 - .2 * (v.z / .33) * ((v.y - .3) / .36);
+  });
+  const brim = deform(new THREE.LatheGeometry([V(.38, .022), V(.9, .018), V(.95, 0), V(.9, -.018), V(.38, -.022)], 64), v => {
+    v.z *= .86; const s = Math.max(0, Math.abs(v.x) - .42); v.y += 1.15 * s * s - .07 * v.z * v.z;
+  });
+  const band = deform(new THREE.CylinderGeometry(.418, .426, .1, 44, 1, true), v => { v.z *= .82; });
+  const leg = new THREE.CylinderGeometry(.042, .05, .6, 10); leg.translate(0, -.3, 0);
+  const foot = new THREE.SphereGeometry(.08, 14, 10); foot.scale(1, .62, 1.65); foot.translate(0, -.62, .05);
+  HAT_GEO = { crown, brim, band, leg, foot };
+  return HAT_GEO;
+}
+const LEG_MAT = () => new THREE.MeshStandardMaterial({ color: lin('#2b2520'), roughness: .65 });
+function makeAvatar(colors) {
+  const G = hatGeo(), root = new THREE.Group(), body = new THREE.Group(), hat = new THREE.Group();
+  root.add(body); body.add(hat); hat.position.y = .68;
+  const mk = c => new THREE.MeshStandardMaterial({ color: lin(c), map: hanjiTex(), roughness: .93, side: THREE.DoubleSide });
+  const mats = { crown: mk(colors.crown), brim: mk(colors.brim), band: mk(colors.band) };
+  const crown = new THREE.Mesh(G.crown, mats.crown); crown.position.y = .012;
+  const brim = new THREE.Mesh(G.brim, mats.brim);
+  const band = new THREE.Mesh(G.band, mats.band); band.position.y = .07;
+  hat.add(crown, brim, band);
+  const lm = LEG_MAT(), legs = [];
+  for (const sx of [-1, 1]) {
+    const p = new THREE.Group(); p.position.set(sx * .15, .68, 0);
+    const l = new THREE.Mesh(G.leg, lm), f = new THREE.Mesh(G.foot, lm);
+    p.add(l, f); body.add(p); legs.push(p);
+  }
+  root.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  root.userData = { body, hat, legs, mats, phase: 0, amt: 0 };
+  return root;
+}
+function paintAvatar(a, colors) { for (const [k] of PARTS) a.userData.mats[k].color.copy(lin(colors[k])); }
+function animateAvatar(a, dt, speed) {
+  const u = a.userData; u.amt += ((speed > .1 ? 1 : 0) - u.amt) * Math.min(1, dt * 10);
+  u.phase += dt * (4 + speed * 2.2);
+  const s = Math.sin(u.phase) * .75 * u.amt;
+  u.legs[0].rotation.x = s; u.legs[1].rotation.x = -s;
+  u.body.position.y = Math.abs(Math.cos(u.phase)) * .05 * u.amt;
+  u.hat.rotation.z = Math.sin(u.phase) * .05 * u.amt;
+}
+
+/* ---------- entry preview + hat portraits ---------- */
+let prevR = null, prevScene, prevCam, prevAv, snapScene, snapAv;
+const portraitCache = new Map();
+function initPreview() {
+  try {
+    prevR = new THREE.WebGLRenderer({ canvas: $('#prev'), alpha: true, antialias: true, preserveDrawingBuffer: true });
+  } catch (e) { $('#entryNote').textContent = 'This browser could not start 3D graphics. Try a recent Chrome, Safari or Firefox.'; return; }
+  prevR.setSize(720, 720, false); prevR.outputEncoding = THREE.sRGBEncoding; prevR.setClearColor(0, 0);
+  const lights = sc => { sc.add(new THREE.HemisphereLight('#fff8ec', '#b89a6a', 1.0)); const d = new THREE.DirectionalLight('#ffffff', .75); d.position.set(2, 4, 3); sc.add(d); };
+  prevScene = new THREE.Scene(); lights(prevScene);
+  prevCam = new THREE.PerspectiveCamera(28, 1, .1, 50); prevCam.position.set(0, 1.55, 5.3); prevCam.lookAt(0, .74, 0);
+  prevAv = makeAvatar(S.me.colors); prevAv.scale.setScalar(1.15); prevScene.add(prevAv);
+  snapScene = new THREE.Scene(); lights(snapScene);
+  snapAv = makeAvatar(DEF_COLORS); snapAv.rotation.y = .5; snapScene.add(snapAv);
+}
+function portrait(colors) {
+  const key = PARTS.map(([k]) => colors[k]).join('');
+  if (portraitCache.has(key)) return portraitCache.get(key);
+  if (!prevR) return '';
+  paintAvatar(snapAv, colors);
+  const cam = new THREE.PerspectiveCamera(26, 1, .1, 50); cam.position.set(0, 1.2, 4.6); cam.lookAt(0, .7, 0);
+  prevR.render(snapScene, cam);
+  const N = 360, c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'); g.drawImage(prevR.domElement, 0, 0, N, N);
+  const px = g.getImageData(0, 0, N, N).data; let x0 = N, y0 = N, x1 = 0, y1 = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let url = c.toDataURL('image/png');
+  if (x1 > x0 && y1 > y0) { const o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5; o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height); url = o.toDataURL('image/png'); }
+  portraitCache.set(key, url); return url;
+}
+
+/* ---------- entry screen ---------- */
+function buildParts() {
+  const box = $('#parts'); box.textContent = '';
+  for (const [k, label] of PARTS) {
+    const sw = el('div', { class: 'sw', role: 'group', 'aria-label': label + ' colour' });
+    for (const [hex, nm] of PALETTE) sw.append(el('button', { type: 'button', 'aria-label': nm, 'aria-pressed': String(S.me.colors[k] === hex), style: 'background:' + hex, onclick: () => setColor(k, hex) }));
+    sw.append(el('input', { type: 'color', value: S.me.colors[k], 'aria-label': 'Custom ' + label.toLowerCase() + ' colour', oninput: e => setColor(k, e.target.value) }));
+    box.append(el('div', { class: 'part' }, [el('b', { text: label }), sw]));
+  }
+}
+function setColor(k, hex) {
+  S.me.colors[k] = hex; buildParts();
+  if (prevAv) paintAvatar(prevAv, S.me.colors);
+  if (myAv) paintAvatar(myAv, S.me.colors);
+}
+$('#surprise').addEventListener('click', () => {
+  for (const [k] of PARTS) S.me.colors[k] = PALETTE[Math.floor(Math.random() * PALETTE.length)][0];
+  buildParts(); if (prevAv) paintAvatar(prevAv, S.me.colors);
+});
+$('#nameIn').addEventListener('input', () => { S.typed = true; });
+$('#entryForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#nameIn').value.trim();
+  if (!name) { const i = $('#nameIn'); i.classList.remove('shake'); void i.offsetWidth; i.classList.add('shake'); i.focus(); return; }
+  S.me.name = name; if (!S.me.joined) S.me.joined = Date.now();
+  saveMe(); enterGame();
+});
+
+/* ---------- persistence ---------- */
+let saving = false, dirty = false;
+function localKey() { return 'hhg-me'; }
+function saveLocal() { try { localStorage.setItem(localKey(), JSON.stringify({ ...S.me, uid: S.uid })); } catch (e) {} }
+function loadLocal() { try { const d = JSON.parse(localStorage.getItem(localKey()) || 'null'); return d; } catch (e) { return null; } }
+async function saveMe() {
+  S.visitors.set(S.uid || 'me', cleanVisitor(S.me));
+  saveLocal(); refreshAll();
+  if (!S.db || !S.uid || !S.canWrite) return;
+  dirty = true; if (saving) return; saving = true;
+  while (dirty) {
+    dirty = false;
+    try { await S.db.doc('visitors/' + S.uid).set(JSON.parse(JSON.stringify(S.me))); }
+    catch (e) {
+      const c = e && e.code;
+      if (c === 'unavailable') { await sleep(700 + Math.random() * 900); dirty = true; }
+      else if (c === 'invalid_argument' || c === 'revoked' || c === 'not_granted') { setReadOnly(); }
+      else if (c === 'quota_exceeded') { showNote('The gallery’s storage is full, so this change was kept only in your browser.'); }
+      else console.warn(e);
+    }
+  }
+  saving = false;
+}
+function setReadOnly() {
+  S.canWrite = false;
+  showNote('You can look around, but your comments, reactions and photo spot are saved only in this browser. Ask the creator for Contributor access to join in for everyone.');
+}
+let cfgSaving = Promise.resolve();
+function saveConfig() {
+  S.config = cleanConfig(S.config); syncArt(); refreshTitles(); drawAbout();
+  if (!S.db) return;
+  const snap = JSON.parse(JSON.stringify(S.config));
+  cfgSaving = cfgSaving.then(() => S.db.doc('gallery/main').set(snap)).catch(e => { $('#cStatus').textContent = 'Could not save: ' + ((e && e.message) || 'unknown error'); });
+}
+function showNote(t) { const n = $('#note'); n.textContent = t; n.hidden = !t; }
+
+/* ---------- capabilities ---------- */
+async function connect() {
+  const use = n => (window.claude && typeof window.claude.use === 'function') ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+  const [db, user, room, assets] = await Promise.all(['db', 'user', 'room', 'assets'].map(use));
+  Object.assign(S, { db, user, room, assets });
+  if (user) {
+    try { S.canEdit = !!(await user.canEdit()); } catch (e) {}
+    try { S.uid = await user.id(); } catch (e) {}
+    try { const w = await user.can('data.write'); if (w === false) S.canWrite = false; } catch (e) {}
+  }
+  const local = loadLocal();
+  if (!S.uid) S.uid = (local && local.uid) || 'local-' + rid();
+  if (local && !S.typed) { applyMine(cleanVisitor(local)); }
+  if (!db) {
+    S.canWrite = false;
+    $('#entryNote').textContent = 'Offline preview: what you add stays in this browser.';
+    refreshAll(); return;
+  }
+  $('#entryNote').textContent = S.canWrite ? '' : 'You can visit, but your notes will be saved only in this browser.';
+  const timer = setTimeout(() => { if (!S.online) $('#entryNote').textContent = 'The guestbook is slow to load — you can still go in.'; }, 10000);
+  db.doc('gallery/main').onSnapshot(s => {
+    S.config = cleanConfig(s.exists ? s.data() : null); syncArt(); refreshTitles(); refreshPhoto(); scheduleMural(); drawAbout(); if (!$('#aboutv').hidden) renderAbout();
+    if (S.openArt) renderPanel();
+  }, e => console.warn('config', e));
+  db.collection('visitors').onSnapshot(snap => {
+    if (!snap.metadata.fromCache) { S.online = true; clearTimeout(timer); if ($('#entryNote').textContent.startsWith('The guestbook')) $('#entryNote').textContent = ''; }
+    const next = new Map();
+    for (const d of snap.docs) next.set(d.id, cleanVisitor(d.data()));
+    const mine = next.get(S.uid);
+    if (mine && !saving && !dirty) {
+      if (!S.typed && S.screen === 'entry') applyMine(mine);
+      else S.me.comments = mine.comments;
+    }
+    next.set(S.uid, cleanVisitor(S.me));
+    S.visitors = next; refreshAll();
+  }, e => { clearTimeout(timer); console.warn('visitors', e); });
+  applyMode();
+  if (room) startRoom();
+}
+const isCreator = () => S.canEdit && S.creatorMode;
+let inboxOn = false;
+function applyMode() {
+  $('#creator').hidden = !(isCreator() && S.assets);
+  $('#cMode').hidden = !isCreator();
+  if (isCreator() && !inboxOn) startInbox();
+  if (S.openArt) renderPanel(true);
+  if (!$('#aboutv').hidden) renderAbout(true);
+  if (S.creatorMode && S.screen === 'landing') show('entry');
+}
+addEventListener('hashchange', () => { S.creatorMode = location.hash === '#creator'; applyMode(); });
+function applyMine(v) {
+  S.me = { ...S.me, ...v, colors: v.colors };
+  if (v.name) $('#nameIn').value = v.name;
+  buildParts(); if (prevAv) paintAvatar(prevAv, S.me.colors);
+}
+function refreshTitles() {
+  const t = DEF_TITLE;
+  $('#eTitle').textContent = t; $('#gTitle').textContent = t; document.title = t;
+}
+function visitorCount() { let n = 0; for (const v of S.visitors.values()) if (v.name) n++; return n; }
+function refreshAll() {
+  const n = visitorCount(), here = peers.size + (S.screen === 'game' ? 1 : 0);
+  $('#gCount').textContent = `${n} ${n === 1 ? 'visitor' : 'visitors'} so far` + (here > 1 ? ` · ${here} here now` : '');
+  if (S.openArt) renderPanel(true);
+  if (!$('#catalog').hidden) renderCatalog();
+  refreshPhoto(); scheduleMural();
+}
+
+/* ---------- live presence (who is walking right now) ---------- */
+const peers = new Map();
+function startRoom() {
+  S.room.onPeers(ch => handlePeers(ch.peers), () => {});
+}
+function handlePeers(list) {
+    const seen = new Set();
+    for (const p of list) {
+      if (p.isMe || p.kind !== 'viewer') continue;
+      const pr = p.presence || {};
+      if (!pr.g) continue;
+      seen.add(p.peer);
+      let o = peers.get(p.peer);
+      const cols = cleanColors({ crown: pr.c && pr.c[0], band: pr.c && pr.c[1], brim: pr.c && pr.c[2] });
+      if (!o) {
+        if (!scene) continue;
+        const av = makeAvatar(cols); av.scale.setScalar(AV_SCALE); scene.add(av);
+        const tag = el('div', { class: 'tag' }); $('#labels').append(tag);
+        o = { av, tag, x: num(pr.x, -20, 20, 0), z: num(pr.z, -20, 20, 10), ry: 0, et: 0 };
+        av.position.set(o.x, 0, o.z); peers.set(p.peer, o);
+      }
+      paintAvatar(o.av, cols);
+      o.tx = num(pr.x, -20, 20, o.x); o.tz = num(pr.z, -20, 20, o.z); o.try = num(pr.ry, -100, 100, 0);
+      o.tag.textContent = str(pr.n, 32) || 'Visitor';
+      const et = num(pr.et, 0, 9e15, 0);
+      if (et && et !== o.et && EMOTES.includes(pr.e)) { o.et = et; floatEmote(o.av, pr.e); }
+    }
+    for (const [k, o] of peers) if (!seen.has(k)) { scene && scene.remove(o.av); o.tag.remove(); peers.delete(k); }
+    refreshAll();
+}
+let lastPres = 0, lastPresKey = '';
+function sendPresence(force) {
+  if (!S.room) return;
+  const now = performance.now();
+  if (S.screen !== 'game') { if (force) S.room.presence({ g: null, x: null, z: null, ry: null }).catch(() => {}); return; }
+  const key = [me.x.toFixed(2), me.z.toFixed(2), me.ry.toFixed(2)].join();
+  if (!force && (key === lastPresKey || now - lastPres < 90)) return;
+  lastPres = now; lastPresKey = key;
+  S.room.presence({ g: 1, x: +me.x.toFixed(2), z: +me.z.toFixed(2), ry: +me.ry.toFixed(2), n: S.me.name, c: [S.me.colors.crown, S.me.colors.band, S.me.colors.brim] }).catch(() => {});
+}
+
+/* ---------- the hall, rebuilt from Sammi's scans (metres; floor y=0) ---------- */
+const B = { x0: -15, x1: 3.92, z0: -3.5, z1: 3.6, h: 4.4 };
+const WORKS = 'works/';
+const AV_SCALE = .8;
+let R = null, scene, cam, myAv = null, clock;
+const me = { x: -5.4, z: -.35, ry: Math.PI / 2, speed: 0 };
+const camS = { yaw: -Math.PI / 2, pitch: .1, dist: 3.2 };
+const artObjs = new Map();
+const COLLIDERS = [];
+const PC = { scale: 400, time: 0, mats: [] };
+function texFrom(canvas, rx = 1, ry = 1) { const t = new THREE.CanvasTexture(canvas); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 4; return t; }
+const clayM = (c, o = {}) => new THREE.MeshStandardMaterial({ color: lin(c), roughness: .96, metalness: 0, ...o });
+let EDGE;
+function addEdges(m, mat = EDGE) { const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 20), mat); e.position.copy(m.position); e.rotation.copy(m.rotation); e.scale.copy(m.scale); scene.add(e); return e; }
+function box(w, h, d, x, y, z, mat, o = {}) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z);
+  if (o.ry) m.rotation.y = o.ry;
+  m.castShadow = o.cast !== false; m.receiveShadow = true; scene.add(m);
+  if (o.edges !== false) addEdges(m);
+  if (o.collide) COLLIDERS.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2 });
+  return m;
+}
+function initGame() {
+  if (R) return true;
+  try { R = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true }); } catch (e) { return false; }
+  R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.outputEncoding = THREE.sRGBEncoding;
+  R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+  scene = new THREE.Scene(); scene.background = new THREE.Color('#d4d5d6'); scene.fog = new THREE.Fog('#d4d5d6', 22, 46);
+  cam = new THREE.PerspectiveCamera(55, 1, .05, 120);
+  EDGE = new THREE.LineBasicMaterial({ color: lin('#8a8a88'), transparent: true, opacity: .6 });
+  const n0 = scene.children.length; buildHall(); S.hallObjs = scene.children.slice(n0);
+  buildInstallation(); buildWallWorks(); buildGroupWall(); buildAboutWall(); buildDoorTarget();
+  myAv = makeAvatar(S.me.colors); myAv.scale.setScalar(AV_SCALE); scene.add(myAv);
+  clock = new THREE.Clock();
+  for (const o of peers.values()) scene.add(o.av);
+  syncArt(); bindGameInput(); resize();
+  return true;
+}
+function buildHall() {
+  const { x0, x1, z0, z1, h } = B, L = x1 - x0, D = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+  scene.add(new THREE.HemisphereLight('#ffffff', '#8f8f8c', .86));
+  const amb = new THREE.AmbientLight('#ffffff', .12); scene.add(amb);
+  const sun = new THREE.DirectionalLight('#fffdf8', .5); sun.position.set(-3, 12, 4); sun.target.position.set(-4, 0, 0);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .02;
+  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 8, bottom: -8, near: 1, far: 40 });
+  scene.add(sun, sun.target);
+  const wall = clayM('#e6e6e4'), floorM = clayM('#a7a8a8', { roughness: .85 }), trim = clayM('#cfcfcd'), dark = clayM('#7d7f82', { roughness: .7 });
+  const glass = new THREE.MeshStandardMaterial({ color: lin('#9fa9b2'), roughness: .15, metalness: .1, transparent: true, opacity: .42 });
+  // floor + blender grid + axes
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(L, D), floorM); floor.rotation.x = -Math.PI / 2; floor.position.set(cx, 0, cz); floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(40, 40, lin('#a3a3a1'), lin('#a8a8a6')); grid.position.set(-5.5, .002, 0);
+  grid.material.transparent = true; grid.material.opacity = .55; scene.add(grid);
+  const axis = (a, b, c) => { const g = new THREE.BufferGeometry().setFromPoints([a, b]); const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: lin(c), transparent: true, opacity: .5 })); l.position.y = .004; scene.add(l); };
+  axis(new THREE.Vector3(x0, 0, 0), new THREE.Vector3(x1, 0, 0), '#d2665c');
+  axis(new THREE.Vector3(0, 0, z0), new THREE.Vector3(0, 0, z1), '#7fae4c');
+  // south wall (collage + altar wall) and west end
+  box(L + .4, h, .2, cx, h / 2, z0 - .1, wall);
+  box(.2, h, D + .4, x0 - .1, h / 2, cz, wall);
+  // east wall with recessed glass doors (z -3.3..-1.1)
+  const dz0 = -3.3, dz1 = -1.1, dh = 2.9;
+  box(.2, h, dz0 - z0, x1 + .1, h / 2, (z0 + dz0) / 2, wall);
+  box(.2, h, z1 - dz1, x1 + .1, h / 2, (dz1 + z1) / 2, wall);
+  box(.2, h - dh, dz1 - dz0, x1 + .1, dh + (h - dh) / 2, (dz0 + dz1) / 2, wall);
+  const rx = x1 + .32;
+  for (const zz of [dz0, (dz0 + dz1) / 2, dz1]) box(.08, dh, .08, rx, dh / 2, zz, dark);
+  box(.08, .08, dz1 - dz0, rx, dh - .04, (dz0 + dz1) / 2, dark);
+  for (const [a, b] of [[dz0, (dz0 + dz1) / 2], [(dz0 + dz1) / 2, dz1]]) {
+    const g = new THREE.Mesh(new THREE.BoxGeometry(.02, dh - .1, b - a - .1), glass); g.position.set(rx, (dh - .1) / 2, (a + b) / 2); scene.add(g);
+    box(.05, .04, (b - a) * .6, rx - .06, 1.05, (a + b) / 2, dark, { edges: false });
+  }
+  box(.02, dh, dz1 - dz0, x1 + .45, dh / 2, (dz0 + dz1) / 2, clayM('#9a9da1'), { edges: false, cast: false });
+  box(.06, .18, .34, x1 - .03, 3.15, -2.2, trim); // exit sign
+  const mat = new THREE.Mesh(new THREE.PlaneGeometry(1.2, dz1 - dz0), clayM('#8f9196')); mat.rotation.x = -Math.PI / 2; mat.position.set(x1 - .6, .006, (dz0 + dz1) / 2); mat.receiveShadow = true; scene.add(mat);
+  // north wall: wainscot, window band, upper wall, mullions
+  const wl = 1.05, wh = 2.35;
+  box(L + .4, wl, .2, cx, wl / 2, z1 + .1, wall);
+  box(L + .4, h - wh, .2, cx, wh + (h - wh) / 2, z1 + .1, wall);
+  const gb = new THREE.Mesh(new THREE.BoxGeometry(L, wh - wl, .03), glass); gb.position.set(cx, (wl + wh) / 2, z1 + .12); scene.add(gb);
+  box(L, .06, .3, cx, wl + .03, z1 - .03, trim);
+  for (let x = x0 + .6; x < x1; x += 1.25) box(.07, wh - wl, .12, x, (wl + wh) / 2, z1 + .06, dark, { edges: false });
+  // slanted steel columns in front of the windows
+  for (let i = 0, x = x0 + 1.5; x < x1 - 1; x += 3.1, i++) {
+    const len = h + .4, c = new THREE.Mesh(new THREE.CylinderGeometry(.09, .09, len, 18), dark);
+    const lean = (i % 2 ? 1 : -1) * .26; c.rotation.z = lean; c.position.set(x + Math.sin(-lean) * -len / 2 * 0, len / 2 * Math.cos(lean), z1 - .45);
+    c.position.x = x - Math.sin(lean) * len / 2; c.castShadow = true; scene.add(c);
+  }
+  // freestanding partition (from scan), ceiling + light panels
+  box(4.3, 2.8, .22, .45, 1.4, 2.41, wall, { collide: true });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(L, D), new THREE.MeshBasicMaterial({ color: lin('#dcdcda') })); ceil.rotation.x = Math.PI / 2; ceil.position.set(cx, h, cz); scene.add(ceil);
+  const lampM = new THREE.MeshBasicMaterial({ color: lin('#fbfbfa') });
+  for (let x = x0 + 2; x < x1 - .5; x += 3) for (const z of [-1.6, 1.6]) { const p = new THREE.Mesh(new THREE.BoxGeometry(1.4, .03, .5), lampM); p.position.set(x, h - .02, z); scene.add(p); }
+  // small fixtures seen on the walls
+  box(.1, .14, .05, 3.1, 1.25, z0 + .025, trim);
+  box(.08, .08, .03, 2.55, 1.05, z0 + .015, dark, { edges: false });
+  // pedestal footprint (the scan itself is the pedestal) + soft contact shadows
+  COLLIDERS.push({ x0: -.78, x1: -.3, z0: .19, z1: .6 });
+  const sh = document.createElement('canvas'); sh.width = sh.height = 128; const sg = sh.getContext('2d');
+  const gr = sg.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(0,0,0,.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); sg.fillStyle = gr; sg.fillRect(0, 0, 128, 128);
+  const shM = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sh), transparent: true, depthWrite: false });
+  for (const [x, z, w, d] of [[-.56, .42, 1.1, .9], [-1.6, .42, 2.6, .7]]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, d), shM); p.rotation.x = -Math.PI / 2; p.position.set(x, .003, z); scene.add(p); }
+}
+
+/* ---------- point clouds ---------- */
+const PC_VERT = `attribute vec3 aRand; attribute float aSeed; varying vec3 vC;
+uniform float uScatter, uSize, uScale, uTime;
+void main(){ vC = color; vec3 p = position + aRand * uScatter;
+  p.y += sin(uTime * .9 + aSeed * 6.2831) * uScatter * .18;
+  vec4 mv = modelViewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uSize * uScale / -mv.z * (1. + uScatter * 5.), 1., 40.); }`;
+const PC_FRAG = `varying vec3 vC; uniform float uHover;
+void main(){ vec2 d = gl_PointCoord - .5; if (dot(d, d) > .25) discard; gl_FragColor = vec4(min(vC * (1. + uHover * .14), 1.), 1.); }`;
+function pcMaterial(size) {
+  const m = new THREE.ShaderMaterial({ vertexShader: PC_VERT, fragmentShader: PC_FRAG, vertexColors: true,
+    uniforms: { uScatter: { value: .1 }, uSize: { value: size }, uScale: { value: PC.scale }, uTime: { value: 0 }, uHover: { value: 0 } } });
+  PC.mats.push(m); return m;
+}
+function cloudGeo(pos, col, rnd) {
+  const g = new THREE.BufferGeometry(), n = pos.length / 3, seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) seed[i] = Math.random();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.setAttribute('aRand', new THREE.BufferAttribute(rnd, 3)); g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
+  g.computeBoundingSphere(); return g;
+}
+function loadImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+// sample an image into a flat cloud of w x h metres, facing +z
+function imageCloud(img, w, h, n) {
+  const ar = h / w, cols = Math.max(8, Math.round(Math.sqrt(n / ar))), rows = Math.max(8, Math.round(cols * ar));
+  const c = document.createElement('canvas'); c.width = cols; c.height = rows;
+  const g = c.getContext('2d'); g.drawImage(img, 0, 0, cols, rows);
+  const px = g.getImageData(0, 0, cols, rows).data, sp = w / cols;
+  const P = [], C = [], Rn = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const k = (j * cols + i) * 4; if (px[k + 3] < 120) continue;
+    P.push((i + .5 + (Math.random() - .5) * .5) * sp - w / 2, h / 2 - (j + .5 + (Math.random() - .5) * .5) * sp, .006 + Math.random() * .003);
+    C.push(px[k] / 255, px[k + 1] / 255, px[k + 2] / 255);
+    const a = Math.random() * 6.283, r = Math.random();
+    Rn.push(Math.cos(a) * r, Math.sin(a) * r, .3 + Math.random() * 1.4);
+  }
+  const pts = new THREE.Points(cloudGeo(new Float32Array(P), new Float32Array(C), new Float32Array(Rn)), pcMaterial(sp * 1.45));
+  return pts;
+}
+function hitPlane(w, h) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  m.position.z = .01; return m;
+}
+
+/* ---------- Sammi's works (positions from the scans and the wall photo) ---------- */
+const WALLS = { S: { rot: 0, at: u => [u, B.z0 + .004] }, E: { rot: -Math.PI / 2, at: u => [B.x1 - .004, u] } };
+const BUILTIN = [
+  { id: 'collage', title: 'Collage', img: 'collage', wall: 'S', u: -1.0, y: 1.62, w: .34, ar: 1400 / 572, n: 9000 },
+  { id: 'altar', title: 'Altar painting', img: 'altar', wall: 'S', u: 0, y: 1.72, w: .61, ar: 1082 / 1400, n: 12000 },
+  { id: 'blackx', title: 'Black X', img: 'blackx', wall: 'S', u: .95, y: 1.66, w: .15, ar: 946 / 1400, n: 2600 },
+  { id: 'arch', title: 'Arch', img: 'arch', wall: 'S', u: -1.795, y: 1.66, w: .11, ar: 1400 / 933, n: 3200 },
+  { id: 'window', title: 'Window', img: 'window', wall: 'E', u: -.3, y: 1.55, w: .41, ar: 1169 / 1400, n: 11000 },
+  { id: 'buddha_pair', title: 'Buddha and field', wall: 'E', u: .58, y: 1.62, w: .14, ar: 2.0,
+    parts: [{ img: 'buddha', w: .13, ar: 1235 / 944, dy: .09, n: 3600 }, { img: 'field', w: .135, ar: 632 / 936, dy: -.058, n: 2200 }] },
+  { id: 'postcards', title: 'Postcards', img: 'postcards', photo: 'postcards', wall: 'E', u: 1.568, y: 1.46, w: 1.587, ar: 1666 / 1100, n: 420000 },
+  { id: 'installation', title: 'Pedestal installation', kind: 'scan', model: true, focus: [-1.2, .5, .41], reach: 3.2 },
+  { id: 'sculpture', title: 'Sculpture', kind: 'spot', focus: [-.485, .13, .2], reach: 2.2 }
+];
+const isBuiltin = id => BUILTIN.some(b => b.id === id);
+function placeOnWall(obj, b) { const W = WALLS[b.wall], [x, z] = W.at(b.u); obj.position.set(x, b.y, z); obj.rotation.y = W.rot; }
+function buildWallWorks() {
+  for (const b of BUILTIN) {
+    if (!b.wall) continue;
+    const grp = new THREE.Group(); placeOnWall(grp, b); scene.add(grp);
+    const h = b.parts ? .3 : b.w * b.ar, hit = hitPlane(b.parts ? .16 : b.w + .04, (b.parts ? .3 : h) + .04);
+    hit.userData.artId = b.id; grp.add(hit);
+    const o = { grp, key: 'builtin', hit, mats: [], focus: new THREE.Vector3(), amp: clamp(b.w * .4, .04, .13), reach: 4 };
+    grp.updateMatrixWorld(); o.focus.setFromMatrixPosition(grp.matrixWorld);
+    artObjs.set(b.id, o);
+    const parts = b.parts || [{ img: b.img, w: b.w, ar: b.ar, dy: 0, n: b.n }];
+    for (const p of parts) loadImg(WORKS + p.img + '.webp').then(img => {
+      const pts = imageCloud(img, p.w, p.w * p.ar, p.n); pts.position.y = p.dy; grp.add(pts); o.mats.push(pts.material);
+    }).catch(() => {});
+  }
+}
+/* ---------- Memory Palace: the original scan (point cloud in the room, textured scan mesh in the viewer) ---------- */
+/* sample mesh surfaces into a still point cloud (used for the invite page's room) */
+function sampleCloud(grp, density, tint = 1, size = .0085) {
+  const P = [], Cc = [], data = new Map(), Ld = new THREE.Vector3(-.35, .85, .4).normalize();
+  const pix = tex => {
+    if (!tex || !tex.image) return null; if (data.has(tex)) return data.get(tex);
+    const im = tex.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+    const g = c.getContext('2d'); g.drawImage(im, 0, 0); const d = { w: c.width, h: c.height, px: g.getImageData(0, 0, c.width, c.height).data }; data.set(tex, d); return d;
+  };
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), n = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
+  grp.traverse(m => {
+    if (!m.isMesh) return;
+    const g = m.geometry, pos = g.attributes.position, uv = g.attributes.uv, idx = g.index, mw = m.matrixWorld;
+    const nt = idx ? idx.count / 3 : pos.count / 3, mats = Array.isArray(m.material) ? m.material : null;
+    for (let t = 0; t < nt; t++) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3, i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1, i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      a.fromBufferAttribute(pos, i0).applyMatrix4(mw); b.fromBufferAttribute(pos, i1).applyMatrix4(mw); c.fromBufferAttribute(pos, i2).applyMatrix4(mw);
+      e1.subVectors(b, a); e2.subVectors(c, a); n.crossVectors(e1, e2); const area = n.length() / 2; if (!area) continue; n.normalize();
+      let mat = m.material;
+      if (mats) { const gr = g.groups.find(G => t * 3 >= G.start && t * 3 < G.start + G.count); mat = mats[gr ? gr.materialIndex : 0]; }
+      const d = pix(mat.map), base = mat.color.clone().convertLinearToSRGB();
+      const k = area * density; let cnt = Math.floor(k) + (Math.random() < k - Math.floor(k) ? 1 : 0);
+      const shade = .8 + .2 * Math.abs(n.dot(Ld));
+      while (cnt-- > 0) {
+        let r1 = Math.random(), r2 = Math.random(); if (r1 + r2 > 1) { r1 = 1 - r1; r2 = 1 - r2; }
+        let cr = base.r, cg = base.g, cb = base.b;
+        if (d && uv) {
+          const u = uv.getX(i0) + (uv.getX(i1) - uv.getX(i0)) * r1 + (uv.getX(i2) - uv.getX(i0)) * r2, v = uv.getY(i0) + (uv.getY(i1) - uv.getY(i0)) * r1 + (uv.getY(i2) - uv.getY(i0)) * r2;
+          const px = Math.min(d.w - 1, Math.max(0, Math.floor(u * d.w))), py = Math.min(d.h - 1, Math.max(0, Math.floor((1 - v) * d.h))), o = (py * d.w + px) * 4;
+          if (mat.alphaTest && d.px[o + 3] < 128) continue;
+          cr *= d.px[o] / 255; cg *= d.px[o + 1] / 255; cb *= d.px[o + 2] / 255;
+        }
+        P.push(a.x + e1.x * r1 + e2.x * r2 + n.x * .0015, a.y + e1.y * r1 + e2.y * r2 + n.y * .0015, a.z + e1.z * r1 + e2.z * r2 + n.z * .0015);
+        Cc.push(cr * shade * tint, cg * shade * tint, cb * shade * tint);
+      }
+    }
+  });
+  return new THREE.Points(cloudGeo(new Float32Array(P), new Float32Array(Cc), new Float32Array(P.length)), pcMaterial(size));
+}
+function buildInstallation() {
+  const meta = { n: 148256, lo: [-2.73863, .003, .10497], hi: [-.25612, 1.02578, .60163] };
+  const inst = BUILTIN.find(b => b.id === 'installation'), sc = BUILTIN.find(b => b.id === 'sculpture');
+  const o = { key: 'builtin', mats: [], focus: new THREE.Vector3(...inst.focus), amp: 0, reach: inst.reach };
+  const hit = new THREE.Mesh(new THREE.BoxGeometry(2.6, .98, .54), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  hit.position.set(-1.45, .48, .4); hit.userData.artId = 'installation'; scene.add(hit); o.hit = hit;
+  artObjs.set('installation', o);
+  const so = { key: 'builtin', mats: o.mats, focus: new THREE.Vector3(...sc.focus), amp: 0, reach: sc.reach, shared: true };
+  const shit = new THREE.Mesh(new THREE.BoxGeometry(.3, .28, .1), hit.material); shit.position.set(-.485, .13, .2); shit.userData.artId = 'sculpture'; scene.add(shit); so.hit = shit;
+  artObjs.set('sculpture', so);
+  fetch(WORKS + 'installation.txt').then(r => r.text()).then(t => {
+    const bin = atob(t.trim()), buf = new ArrayBuffer(bin.length), u8 = new Uint8Array(buf);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const n = meta.n, q = new Uint16Array(buf, 0, n * 3), c8 = new Uint8Array(buf, n * 6, n * 3);
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), rnd = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) {
+      pos[i * 3 + k] = meta.lo[k] + q[i * 3 + k] / 65535 * (meta.hi[k] - meta.lo[k]);
+      col[i * 3 + k] = c8[i * 3 + k] / 255; rnd[i * 3 + k] = (Math.random() - .5) * 2;
+    }
+    const pts = new THREE.Points(cloudGeo(pos, col, rnd), pcMaterial(.0085)); pts.material.uniforms.uScatter.value = 0; scene.add(pts); o.mats.push(pts.material);
+  }).catch(() => {});
+}
+/* ---------- the group picture, live on the far (west) wall ---------- */
+const GPW = { w: 5.6, ar: 2400 / 1326 };
+const GP = { id: 'grouppic', title: 'Group picture' };
+const MUR = { canvas: null, ctx: null, tex: null, bg: null, bgSrc: '', imgs: new Map(), timer: 0 };
+function bdSrc() { return S.config.backdrop ? blobUrl(S.config.backdrop) : WORKS + 'backdrop.webp'; }
+function buildGroupWall() {
+  const w = GPW.w, h = w / GPW.ar, x = B.x0, cy = .38 + h / 2;
+  MUR.canvas = document.createElement('canvas'); MUR.canvas.width = 2048; MUR.canvas.height = Math.round(2048 / GPW.ar);
+  MUR.ctx = MUR.canvas.getContext('2d'); MUR.tex = texFrom(MUR.canvas); MUR.tex.wrapS = MUR.tex.wrapT = THREE.ClampToEdgeWrapping;
+  const frame = box(.05, h + .14, w + .14, x + .025, cy, .05, clayM('#d6d6d4'));
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: MUR.tex }));
+  pic.position.set(x + .055, cy, .05); pic.rotation.y = Math.PI / 2; scene.add(pic);
+  const hit = hitPlane(w, h); hit.position.set(x + .07, cy, .05); hit.rotation.y = Math.PI / 2; hit.userData.artId = 'grouppic'; scene.add(hit);
+  artObjs.set('grouppic', { key: 'builtin', mats: [], hit, focus: new THREE.Vector3(x + .1, 1.6, .05), amp: 0, reach: 5.5 });
+  drawMural();
+}
+function muralImg(url) {
+  let i = MUR.imgs.get(url);
+  if (!i) { i = new Image(); i.onload = scheduleMural; i.src = url; MUR.imgs.set(url, i); }
+  return i.complete && i.naturalWidth ? i : null;
+}
+function scheduleMural() { clearTimeout(MUR.timer); MUR.timer = setTimeout(drawMural, 250); }
+function drawMural() {
+  if (!MUR.ctx) return;
+  const g = MUR.ctx, W = MUR.canvas.width, H = MUR.canvas.height;
+  if (MUR.bgSrc !== bdSrc()) { MUR.bgSrc = bdSrc(); MUR.bg = new Image(); MUR.bg.onload = scheduleMural; MUR.bg.src = MUR.bgSrc; }
+  g.fillStyle = '#e9e9e7'; g.fillRect(0, 0, W, H);
+  const bg = MUR.bg;
+  if (bg && bg.complete && bg.naturalWidth) {
+    const r = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), bw = bg.naturalWidth * r, bh = bg.naturalHeight * r;
+    g.drawImage(bg, (W - bw) / 2, (H - bh) / 2, bw, bh);
+  }
+  const ppl = [];
+  for (const v of S.visitors.values()) if (v.photo && v.name) ppl.push(v);
+  ppl.sort((a, b) => a.photo.y - b.photo.y);
+  for (const v of ppl) {
+    const url = portrait(v.colors), im = url && muralImg(url); if (!im) continue;
+    const p = v.photo, w = W * .10 * p.s, h = w * im.naturalHeight / im.naturalWidth, x = p.x / 100 * W, y = p.y / 100 * H;
+    g.save(); g.translate(x, y); g.rotate(p.tilt * Math.PI / 180);
+    g.shadowColor = 'rgba(0,0,0,.22)'; g.shadowBlur = 10; g.shadowOffsetY = 6;
+    g.drawImage(im, -w / 2, -h, w, h); g.shadowColor = 'transparent';
+    if (p.emote) { g.font = `${Math.round(w * .3)}px sans-serif`; g.textAlign = 'center'; g.fillText(p.emote, 0, -h - w * .04); }
+    g.restore();
+    g.font = '500 30px Inter, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    const nm = v.name, tw = g.measureText(nm).width + 28;
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.beginPath(); g.roundRect ? g.roundRect(x - tw / 2, y + 6, tw, 42, 21) : g.rect(x - tw / 2, y + 6, tw, 42); g.fill();
+    g.fillStyle = '#111'; g.fillText(nm, x, y + 28);
+  }
+  MUR.tex.needsUpdate = true;
+}
+
+/* ---------- about the works / about the artist (south wall, left of the works) ---------- */
+const ABOUT = { id: 'about', title: 'About' };
+const DOOR = { id: 'door', title: 'Leave gallery' };
+function buildDoorTarget() {
+  const hit = hitPlane(2.2, 2.9); hit.position.set(B.x1 - .02, 1.45, -2.2); hit.rotation.y = -Math.PI / 2; hit.userData.artId = 'door'; scene.add(hit);
+  artObjs.set('door', { key: 'builtin', mats: [], hit, focus: new THREE.Vector3(B.x1 - .1, 1.4, -2.2), amp: 0, reach: 2.6 });
+}
+const ABW = { u: -8.3, y: 1.72, w: 3.3, ar: 1400 / 2048 };
+const ABM = { canvas: null, tex: null };
+const ABOUT_DEF = { title: 'Sammi’s Digital Exhibition', works: 'Details about the works are coming soon.', artist: 'Sammi', bio: 'Details about the artist are coming soon.' };
+function aboutData() { const a = S.config.about || {}; return { title: a.title || ABOUT_DEF.title, works: a.works || ABOUT_DEF.works, artist: a.artist || ABOUT_DEF.artist, bio: a.bio || ABOUT_DEF.bio, link: a.link || '', photo: a.photo || '' }; }
+function buildAboutWall() {
+  const w = ABW.w, h = w * ABW.ar;
+  ABM.canvas = document.createElement('canvas'); ABM.canvas.width = 2048; ABM.canvas.height = 1400;
+  ABM.tex = texFrom(ABM.canvas); ABM.tex.wrapS = ABM.tex.wrapT = THREE.ClampToEdgeWrapping;
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: ABM.tex, transparent: true }));
+  pl.position.set(ABW.u, ABW.y, B.z0 + .006); scene.add(pl);
+  const hit = hitPlane(w, h); hit.position.set(ABW.u, ABW.y, B.z0 + .02); hit.userData.artId = 'about'; scene.add(hit);
+  artObjs.set('about', { key: 'builtin', mats: [], hit, focus: new THREE.Vector3(ABW.u, 1.6, B.z0 + .1), amp: 0, reach: 5 });
+  drawAbout();
+}
+function wrapLines(g, text, maxW) {
+  const out = [];
+  for (const para of String(text).split('\n')) {
+    if (!para.trim()) { out.push(''); continue; }
+    let line = '';
+    for (const word of para.split(/\s+/)) {
+      const t = line ? line + ' ' + word : word;
+      if (g.measureText(t).width > maxW && line) { out.push(line); line = word; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
+}
+function drawAbout() {
+  if (!ABM.canvas) return;
+  const g = ABM.canvas.getContext('2d'), W = 2048, H = 1400, pad = 40, a = aboutData();
+  g.clearRect(0, 0, W, H); g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+  g.fillStyle = '#1d1d1c'; g.font = '600 100px Inter, sans-serif';
+  const tl = wrapLines(g, a.title, W - 2 * pad).slice(0, 2); tl.forEach((l, i) => g.fillText(l, pad, 112 + i * 112));
+  let top = 112 + (tl.length - 1) * 112 + 60;
+  g.fillStyle = '#bdbdba'; g.fillRect(pad, top, W - 2 * pad, 3); top += 100;
+  const colW = (W - 3 * pad - 60) / 2, maxY = H - 70;
+  const col = (x, head, name, body) => {
+    g.fillStyle = '#1d1d1c'; g.font = '600 54px Inter, sans-serif'; g.fillText(head, x, top);
+    let y = top + 80;
+    if (name) { g.font = '600 44px Inter, sans-serif'; g.fillStyle = '#2b2b2a'; g.fillText(name, x, y); y += 64; }
+    g.font = '400 42px Inter, sans-serif'; g.fillStyle = '#3c3c3a';
+    const lines = wrapLines(g, body, colW);
+    for (let i = 0; i < lines.length; i++) {
+      if (y > maxY - 62 && i < lines.length - 1) { g.fillText(lines[i].replace(/\s*\S*$/, '') + ' …', x, y); break; }
+      g.fillText(lines[i], x, y); y += 62;
+    }
+  };
+  col(pad, 'About the works', '', a.works);
+  col(pad * 2 + 60 + colW, 'About the artist', a.artist, a.bio);
+  ABM.tex.needsUpdate = true;
+}
+
+function artList() {
+  const meta = S.config.meta || {};
+  return [...BUILTIN.map(b => ({ ...b, builtin: true, desc: '', ...(meta[b.id] || {}) })), ...S.config.artworks];
+}
+function artSrc(a) { return a.builtin ? WORKS + 'photo_' + (a.photo || a.id) + '.webp' : blobUrl(a.asset); }
+/* uploaded pieces: a clay panel with the image as a point cloud */
+function buildArt(a) {
+  const grp = new THREE.Group(); grp.position.set(a.x, 0, a.z); grp.rotation.y = a.rot;
+  const h = a.w * a.ar, base = .7, bw = a.w + .4, bh = base + h + .35;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, .12), clayM('#e6e6e4')); board.position.y = bh / 2; board.castShadow = board.receiveShadow = true;
+  grp.add(board);
+  const hit = hitPlane(a.w, h); hit.position.set(0, base + h / 2, .07); hit.userData.artId = a.id; grp.add(hit);
+  const o = { grp, hit, mats: [], focus: new THREE.Vector3(a.x, base + h / 2, a.z), amp: clamp(a.w * .3, .05, .2), reach: 4.5, bw };
+  loadImg(blobUrl(a.asset)).then(img => { const pts = imageCloud(img, a.w, h, 14000); pts.position.set(0, base + h / 2, .07); grp.add(pts); o.mats.push(pts.material); }).catch(() => {});
+  grp.userData = { a, bw };
+  return { grp, o };
+}
+function syncArt() {
+  if (!scene) return;
+  const keep = new Set();
+  for (const a of S.config.artworks) {
+    const key = JSON.stringify(a); keep.add(a.id);
+    const cur = artObjs.get(a.id);
+    if (cur && cur.key === key) continue;
+    if (cur) disposeArt(cur.grp);
+    const { grp, o } = buildArt(a); o.key = key; o.grp = grp; scene.add(grp); artObjs.set(a.id, o);
+  }
+  for (const [id, o] of artObjs) if (o.key !== 'builtin' && !keep.has(id)) { disposeArt(o.grp); artObjs.delete(id); }
+}
+function disposeArt(grp) {
+  scene.remove(grp);
+  grp.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) { PC.mats = PC.mats.filter(m => m !== o.material); o.material.dispose(); } });
+}
+function localOf(a, x, z) { const dx = x - a.x, dz = z - a.z, c = Math.cos(a.rot), s = Math.sin(a.rot); return [dx * c - dz * s, dx * s + dz * c]; }
+function worldOf(a, lx, lz) { const c = Math.cos(a.rot), s = Math.sin(a.rot); return [a.x + lx * c + lz * s, a.z - lx * s + lz * c]; }
+function collide() {
+  const r = .38;
+  for (const a of S.config.artworks) {
+    const o = artObjs.get(a.id); if (!o) continue;
+    const hx = o.bw / 2 + r, hz = .06 + r;
+    let [lx, lz] = localOf(a, me.x, me.z);
+    if (Math.abs(lx) < hx && Math.abs(lz) < hz) {
+      if (hz - Math.abs(lz) < hx - Math.abs(lx)) lz = Math.sign(lz || 1) * hz; else lx = Math.sign(lx || 1) * hx;
+      [me.x, me.z] = worldOf(a, lx, lz);
+    }
+  }
+  for (const c of COLLIDERS) {
+    const x0 = c.x0 - r, x1 = c.x1 + r, z0 = c.z0 - r, z1 = c.z1 + r;
+    if (me.x > x0 && me.x < x1 && me.z > z0 && me.z < z1) {
+      const p = [me.x - x0, x1 - me.x, me.z - z0, z1 - me.z], m = Math.min(...p);
+      if (m === p[0]) me.x = x0; else if (m === p[1]) me.x = x1; else if (m === p[2]) me.z = z0; else me.z = z1;
+    }
+  }
+  me.x = clamp(me.x, B.x0 + .45, B.x1 - .45); me.z = clamp(me.z, B.z0 + .45, B.z1 - .7);
+}
+const _pv = new THREE.Vector3();
+function nearestArt() {
+  let best = null, bs = 1e9;
+  for (const [id, o] of artObjs) {
+    const d = Math.hypot(o.focus.x - me.x, o.focus.z - me.z); if (d > o.reach) continue;
+    _pv.copy(o.focus).project(cam); if (_pv.z > 1 || Math.abs(_pv.x) > .85 || Math.abs(_pv.y) > .95) continue;
+    const sc = Math.hypot(_pv.x, _pv.y * .8) + d * .08;
+    if (sc < bs) { bs = sc; best = id; }
+  }
+  return best === 'grouppic' ? GP : best === 'about' ? ABOUT : best === 'door' ? DOOR : best ? artById(best) : null;
+}
+function updateClouds(dt) {
+  PC.time += dt;
+  const focus = nearby && nearby !== GP && nearby !== ABOUT && nearby !== DOOR && nearby.id;
+  for (const [id, o] of artObjs) {
+    const d = Math.hypot(o.focus.x - me.x, o.focus.z - me.z);
+    const t = clamp((d - 1.6) / 6, 0, 1), s = t * t * (3 - 2 * t);
+    const hov = (focus === id || (focus === 'sculpture' && id === 'installation')) ? 1 : 0;
+    for (const m of o.mats) {
+      const u = m.uniforms; if (o.shared && id === 'sculpture') continue;
+      u.uScatter.value += ((hov ? 0 : s * o.amp) - u.uScatter.value) * Math.min(1, dt * 4);
+      u.uHover.value += (hov - u.uHover.value) * Math.min(1, dt * 6);
+      u.uTime.value = PC.time;
+    }
+  }
+}
+function resize() {
+  if (!R) return;
+  const c = R.domElement, W = c.clientWidth, H = c.clientHeight; if (!W || !H) return;
+  R.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix();
+  PC.scale = H * R.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360));
+  for (const m of PC.mats) m.uniforms.uScale.value = PC.scale;
+}
+addEventListener('resize', resize);
+
+/* ---------- input ---------- */
+const keys = new Set(), joy = { x: 0, y: 0 };
+let inputBound = false;
+function typing(t) { return t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+function bindGameInput() {
+  if (inputBound) return; inputBound = true;
+  addEventListener('keydown', e => {
+    if (S.screen !== 'game' || typing(e.target)) return;
+    if (e.key === 'Escape' && !$('#catalog').hidden) { $('#catalog').hidden = true; $('#mapBtn').setAttribute('aria-expanded', 'false'); return; }
+    if (!$('#catalog').hidden) return;
+    if (e.key === 'Escape' && !$('#aboutv').hidden) { $('#aboutv').hidden = true; return; }
+    if (e.key === 'Escape' && !S.openArt && document.body.classList.contains('fs')) { setFS(false); return; }
+    if (e.key === 'Escape' && S.openArt) { closePanel(); return; }
+    if (S.openArt && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !typing(e.target)) { stepSlide(e.key === 'ArrowLeft' ? -1 : 1); return; }
+    if (!$('#aboutv').hidden) return;
+    if (S.openArt) return;
+    const k = e.key.toLowerCase();
+    if ((k === 'e' || k === 'enter') && nearby) { e.preventDefault(); openPanel(nearby.id); return; }
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    keys.add(k); if (e.shiftKey) keys.add('shift');
+  });
+  addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); if (!e.shiftKey) keys.delete('shift'); });
+  addEventListener('blur', () => keys.clear());
+  const c = $('#gl'); let drag = null;
+  c.addEventListener('pointerdown', e => { if (typing(document.activeElement)) document.activeElement.blur(); drag = { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, id: e.pointerId }; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', e => {
+    if (!drag || drag.id !== e.pointerId) return;
+    camS.yaw -= (e.clientX - drag.x) * .006; camS.pitch = clamp(camS.pitch + (e.clientY - drag.y) * .004, .08, 1.1);
+    drag.x = e.clientX; drag.y = e.clientY;
+  });
+  c.addEventListener('pointerup', e => {
+    if (!drag) return;
+    const moved = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy); drag = null;
+    if (moved < 6) clickPick(e);
+  });
+  c.addEventListener('pointercancel', () => { drag = null; });
+  c.addEventListener('wheel', e => { e.preventDefault(); camS.dist = clamp(camS.dist + e.deltaY * .004, 1.4, 9); }, { passive: false });
+  const j = $('#joy'), kn = $('#knob'); let jid = null;
+  const jm = e => { const r = j.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, m = Math.min(1, Math.hypot(dx, dy) / 50), a = Math.atan2(dy, dx); joy.x = Math.cos(a) * m; joy.y = Math.sin(a) * m; kn.style.transform = `translate(${joy.x * 34}px,${joy.y * 34}px)`; };
+  j.addEventListener('pointerdown', e => { jid = e.pointerId; j.setPointerCapture(jid); jm(e); });
+  j.addEventListener('pointermove', e => { if (e.pointerId === jid) jm(e); });
+  const jend = () => { jid = null; joy.x = joy.y = 0; kn.style.transform = ''; };
+  j.addEventListener('pointerup', jend); j.addEventListener('pointercancel', jend);
+}
+const ray = new THREE.Raycaster(), v2 = new THREE.Vector2();
+function clickPick(e) {
+  const r = R.domElement.getBoundingClientRect();
+  v2.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(v2, cam);
+  const imgs = [...artObjs.values()].map(o => o.hit).filter(Boolean);
+  const hit = ray.intersectObjects(imgs)[0];
+  if (hit && hit.distance < 14) openPanel(hit.object.userData.artId);
+}
+$('#prompt').addEventListener('click', () => nearby && openPanel(nearby.id));
+
+/* ---------- frame loop ---------- */
+let nearby = null;
+const tmpV = new THREE.Vector3();
+function tick() {
+  requestAnimationFrame(tick);
+  if (S.screen === 'entry' && prevR) {
+    prevAv.rotation.y += .01; const u = prevAv.userData; u.phase += .05;
+    u.legs[0].rotation.x = Math.sin(u.phase) * .25; u.legs[1].rotation.x = -Math.sin(u.phase) * .25;
+    prevR.render(prevScene, prevCam);
+  }
+  if (S.screen === 'landing' || S.screen === 'entry') { if (R && LAND.on) landingTick(); return; }
+  if (S.screen !== 'game' || !R) return;
+  const dt = Math.min(clock.getDelta(), .05);
+  let f = 0, s = 0;
+  if (!S.openArt && $('#aboutv').hidden && $('#catalog').hidden) {
+    if (keys.has('w') || keys.has('arrowup')) f += 1;
+    if (keys.has('s') || keys.has('arrowdown')) f -= 1;
+    if (keys.has('d') || keys.has('arrowright')) s += 1;
+    if (keys.has('a') || keys.has('arrowleft')) s -= 1;
+    f -= joy.y; s += joy.x;
+  }
+  const mag = Math.min(1, Math.hypot(f, s));
+  const sp = (keys.has('shift') ? 4.6 : 2.6) * mag;
+  if (mag > .05) {
+    const fx = -Math.sin(camS.yaw), fz = -Math.cos(camS.yaw), rx = Math.cos(camS.yaw), rz = -Math.sin(camS.yaw);
+    let mx = fx * f + rx * s, mz = fz * f + rz * s; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l;
+    me.x += mx * sp * dt; me.z += mz * sp * dt; noteMoved();
+    const target = Math.atan2(mx, mz); let d = target - me.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); me.ry += d * Math.min(1, dt * 12);
+  }
+  collide();
+  myAv.position.set(me.x, 0, me.z); myAv.rotation.y = me.ry; animateAvatar(myAv, dt, sp);
+  for (const o of peers.values()) {
+    const k = Math.min(1, dt * 8), px = o.x, pz = o.z;
+    o.x += (o.tx - o.x) * k; o.z += (o.tz - o.z) * k;
+    let d = o.try - o.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); o.ry += d * k;
+    o.av.position.set(o.x, 0, o.z); o.av.rotation.y = o.ry;
+    animateAvatar(o.av, dt, Math.hypot(o.x - px, o.z - pz) / dt);
+  }
+  const ty = 1.5, cp = Math.cos(camS.pitch);
+  let cx = me.x + Math.sin(camS.yaw) * cp * camS.dist, cz = me.z + Math.cos(camS.yaw) * cp * camS.dist, cy = ty + Math.sin(camS.pitch) * camS.dist;
+  cx = clamp(cx, B.x0 + .25, B.x1 - .25); cz = clamp(cz, B.z0 + .25, B.z1 - .25); cy = clamp(cy, .4, B.h - .3);
+  cam.position.lerp(tmpV.set(cx, cy, cz), Math.min(1, dt * 10)); cam.lookAt(me.x, ty, me.z);
+  const n = S.openArt ? null : nearestArt();
+  if (n !== nearby) {
+    nearby = n; const p = $('#prompt'); p.hidden = !n; p.textContent = '';
+    if (n) { p.append(n === GP ? 'Pose for the group picture' : n === ABOUT ? 'Read about the works and the artist' : n === DOOR ? 'Leave gallery' : 'View “' + (n.title || 'Untitled') + '”'); if (matchMedia('(pointer:fine)').matches) p.append(el('kbd', { text: 'E' })); }
+  }
+  updateClouds(dt);
+  R.render(scene, cam);
+  placeTag(myTag, myAv); for (const o of peers.values()) placeTag(o.tag, o.av);
+  for (const fe of floats) placeTag(fe.el, fe.av, 2.5);
+  sendPresence();
+}
+const myTag = el('div', { class: 'tag me' });
+function placeTag(tag, av, up = 1.55) {
+  tmpV.set(av.position.x, up * av.scale.y, av.position.z).project(cam);
+  const W = R.domElement.clientWidth, H = R.domElement.clientHeight;
+  const vis = tmpV.z < 1 && Math.abs(tmpV.x) < 1.2 && Math.abs(tmpV.y) < 1.2;
+  tag.style.display = vis ? '' : 'none';
+  if (vis) tag.style.transform = `translate(${(tmpV.x * .5 + .5) * W}px,${(-tmpV.y * .5 + .5) * H}px) translate(-50%,-100%)`;
+}
+let floats = [];
+function floatEmote(av, emo) {
+  const e = el('div', { class: 'emo', text: emo }); $('#labels').append(e);
+  const f = { el: e, av }; floats.push(f);
+  setTimeout(() => { e.remove(); floats = floats.filter(x => x !== f); }, 2400);
+}
+
+/* ---------- invite page (until the reception opens) ---------- */
+const LAND = { on: false, npcs: [], hidden: [], pts: null, t: 0, timer: 0 };
+function walkable(x, z) {
+  if (x < B.x0 + .9 || x > B.x1 - .9 || z < B.z0 + .8 || z > B.z1 - 1.1) return false;
+  return !COLLIDERS.some(c => x > c.x0 - .5 && x < c.x1 + .5 && z > c.z0 - .5 && z < c.z1 + .5);
+}
+function npcTarget() {
+  for (let k = 0; k < 40; k++) {
+    const r = Math.random(); let x, z;
+    if (r < .3) { x = -3.6 + Math.random() * 5.4; z = -2.7 + Math.random() * 1.1; }
+    else if (r < .6) { x = 2.6 + Math.random() * .5; z = -.9 + Math.random() * 3; }
+    else if (r < .72) { x = -2.6 + Math.random() * 1.2; z = -.6 + Math.random() * .4; }
+    else { x = -3.4 + Math.random() * 5.6; z = -2.3 + Math.random() * 3.4; }
+    if (walkable(x, z) && !LAND.npcs.some(n => Math.hypot(n.tx - x, n.tz - z) < 1.5)) return [x, z];
+  }
+  return [-3 + Math.random() * 4, Math.random() * 1.6 - 1.4];
+}
+function startLanding() {
+  show('landing'); updateCountdown(); clearInterval(LAND.timer); LAND.timer = setInterval(updateCountdown, 30000);
+  if (!$('#lName').value && S.me.name) $('#lName').value = S.me.name;
+}
+/* the moving, blurred point-cloud room behind the invite page and the entry page */
+function startBackdrop() {
+  if (!initGame()) return;
+  if (!LAND.on) {
+    LAND.on = true; myAv.visible = false; myTag.remove();
+    scene.updateMatrixWorld(true);
+    const meshes = (S.hallObjs || []).filter(o => o.isMesh && !o.material.transparent && o.position.y < B.h - .1);
+    const flat = meshes.filter(o => o.geometry.type === 'PlaneGeometry'), solid = meshes.filter(o => o.geometry.type !== 'PlaneGeometry');
+    LAND.pts = sampleCloud({ traverse: f => flat.forEach(f) }, 55, .74, .012); scene.add(LAND.pts);
+    LAND.pts2 = sampleCloud({ traverse: f => solid.forEach(f) }, 900, .55, .011); scene.add(LAND.pts2);
+    LAND.hidden = scene.children.filter(o => (o.isMesh || o.isLine || o.isLineSegments) && o.visible);
+    for (const o of LAND.hidden) o.visible = false;
+    for (let i = 0; i < 7; i++) {
+      const cols = { crown: PALETTE[(i * 3) % 10][0], band: PALETTE[(i * 7 + 2) % 10][0], brim: PALETTE[(i * 3 + (i % 3 ? 0 : 5)) % 10][0] };
+      const av = makeAvatar(cols); av.scale.setScalar(AV_SCALE); scene.add(av);
+      const [x, z] = npcTarget(); av.position.set(x, 0, z); LAND.npcs.push({ tx: x, tz: z, tmp: true });
+      av.traverse(o => { if (o.isMesh) o.castShadow = false; });
+      LAND.npcs.pop(); LAND.npcs.push({ av, x, z, tx: x, tz: z, wait: Math.random() * 3, sp: .45 + Math.random() * .35, ry: Math.random() * 6 });
+    }
+  }
+  resize(); clock.getDelta();
+}
+function endLanding() {
+  if (!LAND.on) return;
+  LAND.on = false; clearInterval(LAND.timer);
+  for (const n of LAND.npcs) scene.remove(n.av); LAND.npcs = [];
+  for (const k of ['pts', 'pts2']) if (LAND[k]) { scene.remove(LAND[k]); LAND[k].geometry.dispose(); PC.mats = PC.mats.filter(m => m !== LAND[k].material); LAND[k] = null; }
+  for (const o of LAND.hidden) o.visible = true; LAND.hidden = [];
+  myAv.visible = true; document.body.classList.remove('landingmode');
+  Object.assign(me, { x: -5.4, z: -.35, ry: Math.PI / 2 }); Object.assign(camS, { yaw: -Math.PI / 2, pitch: .1, dist: 3.2 });
+  if (cam) cam.position.set(me.x + 3, 1.6, me.z);
+}
+function landingTick() {
+  const dt = Math.min(clock.getDelta(), .05); LAND.t += dt;
+  const ph = LAND.t * .05, x = -1.2 + 2.6 * Math.sin(ph);
+  cam.position.set(x + 1.8, 2.5, 1.95); cam.lookAt(x - .5, 1.05, -2.6);
+  me.x = x - .4; me.z = -1.2;
+  for (const n of LAND.npcs) {
+    if (n.wait > 0) { n.wait -= dt; animateAvatar(n.av, dt, 0); continue; }
+    const dx = n.tx - n.x, dz = n.tz - n.z, d = Math.hypot(dx, dz);
+    if (d < .08) { n.wait = 1.5 + Math.random() * 5; [n.tx, n.tz] = npcTarget(); animateAvatar(n.av, dt, 0); if (Math.random() < .6) n.ry = Math.PI; continue; }
+    const step = Math.min(d, n.sp * dt); n.x += dx / d * step; n.z += dz / d * step;
+    const tr = Math.atan2(dx, dz); let r = tr - n.ry; r = Math.atan2(Math.sin(r), Math.cos(r)); n.ry += r * Math.min(1, dt * 6);
+    n.av.position.set(n.x, 0, n.z); n.av.rotation.y = n.ry; animateAvatar(n.av, dt, n.sp * 1.6);
+  }
+  for (const n of LAND.npcs) if (n.wait > 0) { let r = n.ry - n.av.rotation.y; r = Math.atan2(Math.sin(r), Math.cos(r)); n.av.rotation.y += r * Math.min(1, dt * 3); }
+  updateClouds(dt);
+  R.render(scene, cam);
+}
+function updateCountdown() {
+  const ms = OPEN_AT - Date.now(), c = $('#lCount'), open = ms <= 0;
+  if (open) c.textContent = 'The digital gallery is open.';
+  else {
+    const h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000);
+    c.textContent = `The digital gallery opens Dec 2 at 5 PM ET — in ${h ? h + ' h ' : ''}${m} min.`;
+  }
+  $('#lEnter').hidden = !(open || isCreator());
+  $('#lEnter').textContent = open ? 'Enter the gallery' : 'Enter the gallery (creator preview)';
+}
+$('#lEnter').addEventListener('click', () => { clearInterval(LAND.timer); show('entry'); });
+$('#cPreview').addEventListener('click', () => { closePanel(); startLanding(); });
+$('#lForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#lName').value.trim().slice(0, 32), text = $('#lText').value.trim().slice(0, 1500);
+  if (!text) { $('#lStatus').textContent = 'Write a message first.'; $('#lText').focus(); return; }
+  $('#lSend').disabled = true; $('#lStatus').textContent = 'Sending…';
+  try {
+    if (name && !S.me.name) S.me.name = name;
+    await sendNote(name || S.me.name, text, '');
+    $('#lText').value = ''; $('#lStatus').textContent = 'Sent — thank you! Sammi will see it.';
+  } catch (err) {
+    $('#lStatus').textContent = (err && err.code === 'quota_exceeded') ? 'The guestbook is full, so this couldn’t be sent.' : 'This couldn’t be sent — only invited, signed-in visitors can leave Sammi a note.';
+  }
+  $('#lSend').disabled = false;
+});
+
+/* ---------- screens ---------- */
+function show(id) {
+  if (id !== 'game' && document.body.classList.contains('fs')) setFS(false);
+  const bd = id === 'landing' || id === 'entry';
+  for (const s of ['entry', 'game', 'photo', 'msg', 'bye', 'landing']) $('#' + s).hidden = !(s === id || (bd && s === 'game'));
+  document.body.classList.toggle('landingmode', bd);
+  S.screen = id;
+  if (bd) startBackdrop(); else if (LAND.on && id !== 'game') endLanding();
+  S.screen = id;
+}
+function enterGame() {
+  if (LAND.on) endLanding();
+  show('game');
+  if (!initGame()) { show('entry'); $('#entryNote').textContent = 'This browser could not start 3D graphics. Try a recent Chrome, Safari or Firefox.'; return; }
+  paintAvatar(myAv, S.me.colors);
+  myTag.textContent = S.me.name + ' (you)'; if (!myTag.isConnected) $('#labels').append(myTag);
+  resize(); clock.getDelta(); sendPresence(true);
+  if (!helpSeen) setHelp(true);
+  if (S.room) handlePeers(S.room.peers()); else refreshAll();
+}
+let helpSeen = false, helpTimer = null;
+function setHelp(on) {
+  const h = $('#help'); h.classList.toggle('fade', !on); h.setAttribute('aria-hidden', String(!on));
+  $('#helpBtn').setAttribute('aria-expanded', String(on)); clearTimeout(helpTimer);
+}
+$('#helpBtn').addEventListener('click', () => setHelp($('#help').classList.contains('fade')));
+$('#helpDone').addEventListener('click', () => { helpSeen = true; setHelp(false); });
+addEventListener('keydown', e => { if (S.screen === 'game' && !typing(e.target) && (e.key === '?' || e.key === 'h' || e.key === 'H')) setHelp($('#help').classList.contains('fade')); if (S.screen === 'game' && !typing(e.target) && !S.openArt && (e.key === 'm' || e.key === 'M')) $('#mapBtn').click(); });
+function noteMoved() { if (!helpSeen) { helpSeen = true; helpTimer = setTimeout(() => setHelp(false), 2500); } }
+$('#leaveBtn').addEventListener('click', () => { closePanel(); show('msg'); sendPresence(true); openMsg(); });
+function setFS(on) {
+  document.body.classList.toggle('fs', on);
+  try {
+    if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    if (!on && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+  } catch (e) {}
+  setTimeout(resize, 120);
+}
+$('#fsBtn').addEventListener('click', () => setFS(true));
+$('#fsExit').addEventListener('click', () => setFS(false));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fs')) setFS(false); });
+function goPose() { closePanel(); keys.clear(); show('photo'); sendPresence(true); openPhoto(); }
+let toastT;
+function toast(t) { const n = $('#toast'); n.textContent = t; n.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { n.hidden = true; }, 3800); }
+$('#backBtn').addEventListener('click', () => { enterGame(); });
+
+/* ---------- artwork panel ---------- */
+function artById(id) { return artList().find(a => a.id === id); }
+function openPanel(id) {
+  if (id === 'grouppic') { goPose(); return; }
+  if (id === 'about') { openAbout(); return; }
+  if (id === 'door') { $('#leaveBtn').click(); return; }
+  S.openArt = id; keys.clear(); $('#panel').hidden = false; renderPanel();
+  const a = artById(id);
+  const sl = $('#pSlides'); sl.textContent = ''; sl.hidden = !(a && a.slides); $('.pimg').classList.toggle('hasSlides', !sl.hidden);
+  if (a && a.slides) {
+    a.slides.forEach((k, i) => sl.append(el('button', { type: 'button', 'aria-label': k === 'model' ? '3D object' : 'Photo ' + i, onclick: () => showSlide(a, i) }, k === 'model' ? '3D' : el('img', { src: WORKS + k + '.webp', alt: '' }))));
+    showSlide(a, 0);
+  } else showSlide(a, -1);
+  setTimeout(() => $('#pClose').focus(), 30);
+}
+const SL = { a: null, i: -1 };
+function showSlide(a, i) {
+  SL.a = a; SL.i = i; resetZoom();
+  const key = a && a.slides && i >= 0 ? a.slides[i] : null;
+  const fig = $('.pimg'), isModel = key ? key === 'model' : !!(a && a.model);
+  fig.classList.toggle('model', isModel); $('#pModel').hidden = !isModel; $('.pframe').hidden = isModel;
+  $('#zHint').textContent = isModel ? (MV.loaded || !MV.r ? 'Drag to rotate the object. Scroll to zoom.' : 'Loading the 3D object…') : 'Scroll or pinch to zoom. Drag to move.';
+  [...$('#pSlides').children].forEach((b, j) => b.setAttribute('aria-current', String(j === i)));
+  $('#sPrev').hidden = $('#sNext').hidden = !(a && a.slides);
+  if (isModel) startModel(); else stopModel();
+  if (a && !isModel) {
+    const src = key ? WORKS + key + '.webp' : artSrc(a); $('#pImg').src = src; $('#pImg').alt = (a.title || 'Artwork') + (key ? ' — photo ' + i : '');
+    const mk = $('#pMark'), m = a.builtin && a.mark; mk.hidden = !m;
+    if (m && !key) { const p = 1.2; Object.assign(mk.style, { left: (m[0] * 100 - p) + '%', top: (m[1] * 100 - p) + '%', width: ((m[2] - m[0]) * 100 + 2 * p) + '%', height: ((m[3] - m[1]) * 100 + 2 * p) + '%' }); } else mk.hidden = true;
+  }
+}
+function stepSlide(d) { const a = SL.a; if (!a || !a.slides) return; showSlide(a, (SL.i + d + a.slides.length) % a.slides.length); }
+function closePanel() { if (!S.openArt) return; S.openArt = null; $('#panel').hidden = true; rmArm = false; stopModel(); }
+/* zoom + pan for photos */
+const ZM = { s: 1, x: 0, y: 0, ptrs: new Map(), pinch: 0, moved: false };
+function applyZoom() {
+  $('.pframe').style.transform = `translate(${ZM.x}px,${ZM.y}px) scale(${ZM.s})`;
+  $('.pimg').classList.toggle('zoomed', ZM.s > 1.01);
+}
+function resetZoom() { ZM.s = 1; ZM.x = ZM.y = 0; applyZoom(); }
+function figCenter(cx, cy) { const r = $('.pimg').getBoundingClientRect(); return [cx - (r.left + r.width / 2), cy - (r.top + r.height / 2)]; }
+function zoomBy(f, cx, cy) {
+  if ($('.pimg').classList.contains('model')) { MV.dist = clamp(MV.dist / f, 1.1, 9); MV.auto = false; return; }
+  const ns = clamp(ZM.s * f, 1, 8), k = ns / ZM.s;
+  ZM.x = cx - (cx - ZM.x) * k; ZM.y = cy - (cy - ZM.y) * k; ZM.s = ns;
+  if (ns <= 1.001) { ZM.x = ZM.y = 0; } applyZoom();
+}
+{
+  const f = $('.pimg');
+  f.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = figCenter(e.clientX, e.clientY); zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, x, y); }, { passive: false });
+  f.addEventListener('dblclick', e => { if (f.classList.contains('model')) { MV.dist = 5.4; MV.yaw = 2.45; MV.pitch = .32; return; } if (ZM.s > 1.01) resetZoom(); else { const [x, y] = figCenter(e.clientX, e.clientY); zoomBy(2.5, x, y); } });
+  f.addEventListener('pointerdown', e => { if (e.target.closest('.ztools,.slides,.snav')) return; f.setPointerCapture(e.pointerId); ZM.ptrs.set(e.pointerId, [e.clientX, e.clientY]); ZM.pinch = 0; MV.auto = false; });
+  f.addEventListener('pointermove', e => {
+    const p = ZM.ptrs.get(e.pointerId); if (!p) return;
+    const dx = e.clientX - p[0], dy = e.clientY - p[1]; ZM.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (ZM.ptrs.size === 2) {
+      const [a, b] = [...ZM.ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+      if (ZM.pinch) { const [x, y] = figCenter((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); zoomBy(d / ZM.pinch, x, y); }
+      ZM.pinch = d; return;
+    }
+    if (f.classList.contains('model')) { MV.yaw -= dx * .008; MV.pitch = clamp(MV.pitch + dy * .006, -.05, 1.3); return; }
+    if (ZM.s > 1.01) { ZM.x += dx; ZM.y += dy; applyZoom(); }
+  });
+  const up = e => { ZM.ptrs.delete(e.pointerId); ZM.pinch = 0; };
+  f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  $('#zIn').addEventListener('click', () => zoomBy(1.4, 0, 0));
+  $('#sPrev').addEventListener('click', () => stepSlide(-1)); $('#sNext').addEventListener('click', () => stepSlide(1));
+  $('#zOut').addEventListener('click', () => zoomBy(1 / 1.4, 0, 0));
+  $('#zFit').addEventListener('click', () => { if (f.classList.contains('model')) { MV.dist = 5.4; MV.yaw = 2.45; MV.pitch = .32; } else resetZoom(); });
+}
+/* 3D viewer for the scanned installation (from the highest-quality scan) */
+const MV = { r: null, scene: null, cam: null, yaw: 2.45, pitch: .32, dist: 5.4, target: null, on: false, auto: true, raf: 0, loaded: false };
+function initModel() {
+  if (MV.r) return true;
+  try { MV.r = new THREE.WebGLRenderer({ canvas: $('#pModel'), antialias: true }); } catch (e) { return false; }
+  MV.r.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); MV.r.outputEncoding = THREE.sRGBEncoding;
+  MV.scene = new THREE.Scene(); MV.scene.background = new THREE.Color('#f4f4f2');
+  MV.cam = new THREE.PerspectiveCamera(35, 1, .02, 60); MV.target = new THREE.Vector3(-1.3, .36, .42);
+  MV.r.shadowMap.enabled = true; MV.r.shadowMap.type = THREE.PCFSoftShadowMap;
+  MV.scene.add(new THREE.HemisphereLight('#ffffff', '#b9b9b5', .85));
+  const key = new THREE.DirectionalLight('#ffffff', .75); key.position.set(-3.2, 4.2, 3.1); key.target.position.copy(MV.target); key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048); Object.assign(key.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: .5, far: 12 }); key.shadow.bias = -.0004; key.shadow.radius = 3;
+  MV.scene.add(key, key.target);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(2.3, 64), new THREE.MeshStandardMaterial({ color: lin('#e8e8e5'), roughness: 1 }));
+  disc.rotation.x = -Math.PI / 2; disc.position.set(-1.3, -.001, .42); disc.receiveShadow = true; MV.scene.add(disc);
+  const grid = new THREE.GridHelper(4.6, 23, lin('#d2d2cf'), lin('#d9d9d6')); grid.position.set(-1.3, 0, .42); MV.scene.add(grid);
+  const meta = { n: 23694, lo: [-2.76846, -.07909, .18234], hi: [-.25544, 1.02616, .60271] };
+  Promise.all([fetch(WORKS + 'installation_mesh.txt').then(r => r.text()), loadImg(WORKS + 'installation_tex.webp')]).then(([t, img]) => {
+    const bin = atob(t.trim()), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    const n = meta.n, q = new Uint16Array(u8.buffer, 0, n * 3), uq = new Uint16Array(u8.buffer, n * 6, n * 2);
+    const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+    for (let i = 0; i < n * 3; i++) pos[i] = meta.lo[i % 3] + q[i] / 65535 * (meta.hi[i % 3] - meta.lo[i % 3]);
+    for (let i = 0; i < n * 2; i++) uv[i] = uq[i] / 65535;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    const tex = new THREE.Texture(img); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = MV.r.capabilities.getMaxAnisotropy(); tex.needsUpdate = true;
+    MV.scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide })));
+    MV.loaded = true; if (!$('#pModel').hidden) $('#zHint').textContent = 'Drag to rotate the object. Scroll to zoom.';
+  }).catch(() => { $('#zHint').textContent = 'The 3D model could not load.'; });
+  return true;
+}
+function startModel() {
+  if (!initModel()) return;
+  MV.on = true; MV.auto = true; if (!MV.loaded) $('#zHint').textContent = 'Loading the 3D scan…';
+  cancelAnimationFrame(MV.raf);
+  const loop = () => {
+    if (!MV.on) return; MV.raf = requestAnimationFrame(loop);
+    const c = MV.r.domElement, w = c.clientWidth, h = c.clientHeight; if (!w || !h) return;
+    if (c.width !== Math.round(w * MV.r.getPixelRatio()) || c.height !== Math.round(h * MV.r.getPixelRatio())) { MV.r.setSize(w, h, false); MV.cam.aspect = w / h; MV.cam.updateProjectionMatrix(); }
+    if (MV.auto) MV.yaw += .0022;
+    const cp = Math.cos(MV.pitch);
+    MV.cam.position.set(MV.target.x + Math.sin(MV.yaw) * cp * MV.dist, MV.target.y + Math.sin(MV.pitch) * MV.dist, MV.target.z + Math.cos(MV.yaw) * cp * MV.dist);
+    MV.cam.lookAt(MV.target); MV.r.render(MV.scene, MV.cam);
+  };
+  loop();
+}
+function stopModel() { MV.on = false; cancelAnimationFrame(MV.raf); }
+
+/* map & catalog */
+const SPOTS = {
+  installation: [-1.9, -1.1, .9, -2.6], sculpture: [-.5, -.95, 0, Math.PI],
+  about: [-8.3, -1.4, Math.PI, 0], grouppic: [-10.4, .05, -Math.PI / 2, Math.PI / 2], door: [2.5, -2.2, Math.PI / 2, -Math.PI / 2]
+};
+function catItems() {
+  const items = [];
+  for (const b of BUILTIN) {
+    const a = artById(b.id); let pos, spot;
+    if (b.wall === 'S') { pos = [b.u, B.z0]; spot = [b.u, B.z0 + 1.3, Math.PI, 0]; }
+    else if (b.wall === 'E') { pos = [B.x1, b.u]; spot = [B.x1 - 1.3, b.u, Math.PI / 2, -Math.PI / 2]; }
+    else if (b.id === 'installation') { pos = [-1.5, .43]; spot = SPOTS.installation; }
+    else if (b.id === 'sculpture') { pos = [-.49, .14]; spot = SPOTS.sculpture; }
+    items.push({ id: b.id, title: a.title, desc: a.desc, pos, spot, order: b.wall === 'S' ? b.u - 100 : b.wall === 'E' ? b.u + 100 : b.u || -2 });
+  }
+  for (const a of S.config.artworks) {
+    const nx = Math.sin(a.rot), nz = Math.cos(a.rot);
+    items.push({ id: a.id, title: a.title, desc: a.desc, pos: [a.x, a.z], spot: [a.x + nx * 1.4, a.z + nz * 1.4, a.rot + Math.PI, a.rot], order: 50 + a.x });
+  }
+  items.sort((p, q) => p.order - q.order);
+  items.forEach((it, i) => { it.n = String(i + 1); });
+  items.push({ id: 'about', title: 'About the works & artist', pos: [ABW.u, B.z0], spot: SPOTS.about, place: true, n: 'A' });
+  items.push({ id: 'grouppic', title: 'Group picture', desc: 'Pose with everyone who came', pos: [B.x0, .05], spot: SPOTS.grouppic, place: true, n: 'G' });
+  items.push({ id: 'door', title: 'Doors', desc: 'Leave the gallery', pos: [B.x1, -2.2], spot: SPOTS.door, place: true, n: 'D' });
+  return items;
+}
+function goTo(it) {
+  $('#catalog').hidden = true; $('#mapBtn').setAttribute('aria-expanded', 'false');
+  const [x, z, ry, yaw] = it.spot; me.x = x; me.z = z; me.ry = ry; camS.yaw = yaw; camS.pitch = .1; camS.dist = 2.6;
+  collide(); if (myAv) myAv.position.set(me.x, 0, me.z); sendPresence(true);
+  if (it.id === 'door') return;
+  setTimeout(() => openPanel(it.id), 350);
+}
+function renderCatalog() {
+  const items = catItems(), svg = $('#catMap'), x0 = B.x0 - .5, z0 = B.z0 - .55, W = B.x1 - B.x0 + 1.1, H = B.z1 - B.z0 + 1.2;
+  svg.setAttribute('viewBox', `${x0} ${z0} ${W} ${H}`);
+  const NS = 'http://www.w3.org/2000/svg', mk = (t, at, txt) => { const e = document.createElementNS(NS, t); for (const k in at) e.setAttribute(k, at[k]); if (txt) e.textContent = txt; return e; };
+  svg.textContent = '';
+  svg.append(mk('rect', { x: B.x0, y: B.z0, width: B.x1 - B.x0, height: B.z1 - B.z0, fill: '#fff' }));
+  svg.append(mk('path', { class: 'wall', d: `M${B.x1} -1.1 L${B.x1} ${B.z1} L${B.x0} ${B.z1} L${B.x0} ${B.z0} L${B.x1} ${B.z0} L${B.x1} -3.3` }));
+  svg.append(mk('path', { d: `M${B.x1} -3.3 L${B.x1} -1.1`, stroke: '#9fb3c4', 'stroke-width': .07, 'stroke-dasharray': '.18 .1' }));
+  svg.append(mk('path', { d: `M${B.x0 + .2} ${B.z1} L${B.x1 - .2} ${B.z1}`, stroke: '#b8c7d4', 'stroke-width': .09 }));
+  svg.append(mk('rect', { class: 'solid', x: -1.7, y: 2.3, width: 4.3, height: .22 }));
+  svg.append(mk('rect', { class: 'solid', x: -.725, y: .25, width: .39, height: .32 }));
+  svg.append(mk('rect', { x: -2.36, y: .29, width: 1.63, height: .275, fill: '#ecebe6', stroke: '#c9c8c2', 'stroke-width': .02 }));
+  svg.append(mk('text', { class: 'lbl', x: (B.x0 + B.x1) / 2, y: B.z1 + .45, 'text-anchor': 'middle' }, 'Windows'));
+  for (const it of items) {
+    const g = mk('g', { class: 'pin' + (it.place ? ' place' : ''), tabindex: 0, role: 'button', 'aria-label': (it.title || 'Untitled') });
+    const [px, pz] = it.pos, inset = .32, cx = px === B.x1 ? px - inset : px === B.x0 ? px + inset : px, cz = pz === B.z0 ? pz + inset : pz;
+    g.append(mk('title', {}, it.title || 'Untitled'), mk('circle', { cx, cy: cz, r: .2 }), mk('text', { x: cx, y: cz }, it.n));
+    g.addEventListener('click', () => goTo(it)); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTo(it); } });
+    svg.append(g);
+  }
+  svg.append(mk('circle', { id: 'catYou', class: 'you', cx: me.x, cy: me.z, r: .17 }));
+  const ol = $('#catList'); ol.textContent = '';
+  for (const it of items) ol.append(el('li', { class: it.place ? 'place' : '' }, el('button', { type: 'button', onclick: () => goTo(it) }, [el('span', { class: 'n', text: it.n }), el('span', {}, [el('b', { text: it.title || 'Untitled' }), it.desc ? el('small', { text: it.desc }) : null])])));
+}
+$('#mapBtn').addEventListener('click', () => { const open = $('#catalog').hidden; if (open) { closePanel(); renderCatalog(); keys.clear(); } $('#catalog').hidden = !open; $('#mapBtn').setAttribute('aria-expanded', String(open)); if (open) setTimeout(() => $('#catClose').focus(), 30); });
+$('#catClose').addEventListener('click', () => { $('#catalog').hidden = true; $('#mapBtn').setAttribute('aria-expanded', 'false'); });
+$('#catalog').addEventListener('click', e => { if (e.target.id === 'catalog') { $('#catalog').hidden = true; $('#mapBtn').setAttribute('aria-expanded', 'false'); } });
+
+/* about overlay */
+function openAbout() { closePanel(); keys.clear(); $('#aboutv').hidden = false; renderAbout(true); setTimeout(() => $('#aClose').focus(), 30); }
+function renderAbout(fill) {
+  const a = aboutData();
+  $('#aTitle').textContent = a.title; $('#aWorks').textContent = a.works; $('#aName').textContent = a.artist; $('#aBio').textContent = a.bio;
+  const ph = $('#aPhoto'); ph.hidden = !a.photo; if (a.photo) { ph.src = blobUrl(a.photo); ph.alt = a.artist; }
+  const lk = $('#aLink'); lk.textContent = '';
+  if (/^https:\/\//i.test(a.link)) lk.append(el('a', { href: a.link, target: '_blank', rel: 'noopener noreferrer', text: a.link.replace(/^https:\/\/(www\.)?/i, '') }));
+  const ed = $('#aEdit'); ed.hidden = !(isCreator() && S.assets);
+  if (!ed.hidden && fill) {
+    const c = S.config.about || {};
+    $('#aeTitle').value = c.title || ''; $('#aeWorks').value = c.works || ''; $('#aeArtist').value = c.artist || ''; $('#aeBio').value = c.bio || ''; $('#aeLink').value = c.link || '';
+    $('#aeTitle').placeholder = ABOUT_DEF.title; $('#aeArtist').placeholder = ABOUT_DEF.artist;
+    $('#aeRmPhoto').hidden = !c.photo;
+  }
+}
+$('#aClose').addEventListener('click', () => { $('#aboutv').hidden = true; });
+$('#aboutv').addEventListener('click', e => { if (e.target.id === 'aboutv') $('#aboutv').hidden = true; });
+$('#aEdit').addEventListener('submit', e => {
+  e.preventDefault();
+  const link = $('#aeLink').value.trim();
+  if (link && !/^https:\/\//i.test(link)) { $('#aStatus').textContent = 'Links need to start with https://'; return; }
+  S.config.about = { ...(S.config.about || {}), title: $('#aeTitle').value.trim(), works: $('#aeWorks').value.trim(), artist: $('#aeArtist').value.trim(), bio: $('#aeBio').value.trim(), link };
+  saveConfig(); renderAbout(); $('#aStatus').textContent = 'Saved — the wall text is updated.';
+});
+$('#aePhoto').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const { id } = await upload(f, $('#aStatus')); S.config.about = { ...(S.config.about || {}), photo: id }; saveConfig(); renderAbout(true); $('#aStatus').textContent = 'Photo added.'; }
+  catch (err) { $('#aStatus').textContent = 'Upload failed: ' + ((err && err.message) || 'unknown error'); }
+});
+$('#aeRmPhoto').addEventListener('click', () => { S.config.about = { ...(S.config.about || {}), photo: '' }; saveConfig(); renderAbout(true); });
+$('#pClose').addEventListener('click', closePanel);
+$('#panel').addEventListener('click', e => { if (e.target.id === 'panel') closePanel(); });
+function fmtAgo(t) {
+  const s = (Date.now() - t) / 1000;
+  if (s < 60) return 'just now'; if (s < 3600) return Math.floor(s / 60) + ' min ago'; if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+function renderPanel(soft) {
+  const a = artById(S.openArt); if (!a) { closePanel(); return; }
+  $('#pTitle').textContent = a.title || 'Untitled'; $('#pDesc').textContent = a.desc || (a.builtin ? 'Description coming soon.' : ''); $('#pDesc').hidden = !$('#pDesc').textContent; $('#pDesc').classList.toggle('soon', !a.desc);
+  const box = $('#pReacts'); box.textContent = '';
+  const mine = S.me.reacts[a.id] || [];
+  for (const e of EMOTES) {
+    let n = 0; for (const v of S.visitors.values()) if ((v.reacts[a.id] || []).includes(e)) n++;
+    box.append(el('button', { type: 'button', 'aria-pressed': String(mine.includes(e)), 'aria-label': `React ${e}, ${n} so far`, onclick: () => react(a.id, e) }, [e, el('span', { text: String(n) })]));
+  }
+  const ed = $('#pEdit'), editable = isCreator() && !!S.assets;
+  ed.hidden = !editable;
+  for (const r of ed.querySelectorAll('.upl')) r.hidden = !!a.builtin;
+  if (editable && !soft) { $('#eT').value = a.title; $('#eD').value = a.desc; }
+  const list = [];
+  for (const [uid, v] of S.visitors) for (const c of v.comments) if (c.art === a.id) list.push({ ...c, uid, v });
+  list.sort((x, y) => x.t - y.t);
+  $('#pCount').textContent = list.length ? String(list.length) : '';
+  const ol = $('#pComments'); ol.textContent = '';
+  for (const c of list) {
+    const canDel = c.uid === S.uid || isCreator();
+    ol.append(el('li', {}, [
+      el('img', { src: portrait(c.v.colors), alt: '' }),
+      el('div', {}, [el('b', { text: c.v.name || 'Visitor' }), el('time', { text: fmtAgo(c.t) }), el('p', { text: c.text })]),
+      canDel ? el('button', { type: 'button', class: 'del', 'aria-label': 'Delete comment', onclick: () => delComment(c.uid, c.id), text: 'Delete' }) : null
+    ]));
+  }
+}
+function react(artId, e) {
+  const cur = S.me.reacts[artId] || [];
+  const on = !cur.includes(e);
+  S.me.reacts = { ...S.me.reacts, [artId]: on ? [...cur, e] : cur.filter(x => x !== e) };
+  saveMe();
+  if (on) {
+    floatEmote(myAv, e);
+    if (S.room) S.room.presence({ e, et: Date.now() }).catch(() => {});
+  }
+}
+$('#pForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const t = $('#pText').value.trim(); if (!t || !S.openArt) return;
+  S.me.comments = [...S.me.comments, { id: rid(), art: S.openArt, text: t.slice(0, 500), t: Date.now() }].slice(-300);
+  $('#pText').value = ''; saveMe();
+});
+$('#pText').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#pForm').requestSubmit(); } });
+async function delComment(uid, id) {
+  if (uid === S.uid) { S.me.comments = S.me.comments.filter(c => c.id !== id); saveMe(); return; }
+  const v = S.visitors.get(uid); if (!v || !S.db) return;
+  v.comments = v.comments.filter(c => c.id !== id); renderPanel(true);
+  try { await S.db.doc('visitors/' + uid).update({ comments: v.comments }); } catch (e) { showNote('Could not delete that comment.'); }
+}
+
+/* ---------- creator tools ---------- */
+function imageSize(file) {
+  return new Promise(res => { const u = URL.createObjectURL(file), i = new Image(); i.onload = () => { res({ w: i.naturalWidth, h: i.naturalHeight }); URL.revokeObjectURL(u); }; i.onerror = () => res({ w: 1, h: 1 }); i.src = u; });
+}
+async function upload(file, status) {
+  if (!S.assets) throw new Error('Uploads are only available to editors.');
+  status.textContent = 'Uploading ' + file.name + '…';
+  const [r, dim] = await Promise.all([S.assets.upload(file), imageSize(file)]);
+  status.textContent = 'Saved.'; return { id: r.id, ar: dim.h / dim.w };
+}
+function spotAhead(dist) {
+  const fx = Math.sin(me.ry), fz = Math.cos(me.ry);
+  return { x: clamp(me.x + fx * dist, B.x0 + .6, B.x1 - .6), z: clamp(me.z + fz * dist, B.z0 + .6, B.z1 - .8), rot: me.ry + Math.PI };
+}
+$('#cAdd').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const { id, ar } = await upload(f, $('#cStatus'));
+    const w = ar > 1.2 ? .7 : 1.0;
+    S.config.artworks = [...S.config.artworks, { id: rid(), asset: id, title: f.name.replace(/\.[^.]+$/, ''), desc: '', w, ar, ...spotAhead(3.4) }];
+    saveConfig(); $('#cStatus').textContent = 'Hung “' + f.name + '”. Open it to adjust.';
+  } catch (err) { $('#cStatus').textContent = 'Upload failed: ' + ((err && err.message) || 'unknown error'); }
+});
+$('#cBack').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const { id } = await upload(f, $('#cStatus')); S.config.backdrop = id; saveConfig(); $('#cStatus').textContent = 'Group-photo backdrop updated.'; }
+  catch (err) { $('#cStatus').textContent = 'Upload failed: ' + ((err && err.message) || 'unknown error'); }
+});
+function editArt(fn) {
+  if (isBuiltin(S.openArt)) {
+    const cur = { ...((S.config.meta || {})[S.openArt] || {}) }; fn(cur);
+    S.config.meta = { ...(S.config.meta || {}), [S.openArt]: { title: cur.title || '', desc: cur.desc || '' } }; saveConfig(); renderPanel(true); return;
+  }
+  const i = S.config.artworks.findIndex(a => a.id === S.openArt); if (i < 0) return;
+  const arts = S.config.artworks.slice(); arts[i] = { ...arts[i] }; fn(arts[i]); S.config.artworks = arts; saveConfig();
+}
+$('#eT').addEventListener('change', e => editArt(a => { a.title = e.target.value.trim(); }));
+$('#eD').addEventListener('change', e => editArt(a => { a.desc = e.target.value.trim(); }));
+let rmArm = false;
+$('#pEdit').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const act = b.dataset.a;
+  if (act === 'here') { editArt(a => Object.assign(a, spotAhead(2.6))); closePanel(); }
+  if (act === 'rl') editArt(a => { a.rot += Math.PI / 12; });
+  if (act === 'rr') editArt(a => { a.rot -= Math.PI / 12; });
+  if (act === 'sm') editArt(a => { a.w = Math.max(.8, a.w * .88); });
+  if (act === 'lg') editArt(a => { a.w = Math.min(7, a.w * 1.14); });
+  if (act === 'rm') {
+    if (!rmArm) { rmArm = true; b.textContent = 'Click again to remove'; return; }
+    rmArm = false; const id = S.openArt; closePanel();
+    S.config.artworks = S.config.artworks.filter(a => a.id !== id); saveConfig();
+  }
+});
+$('#eFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const { id, ar } = await upload(f, $('#cStatus')); editArt(a => { a.asset = id; a.ar = ar; }); $('#pImg').src = blobUrl(id); }
+  catch (err) { showNote('Upload failed: ' + ((err && err.message) || 'unknown error')); }
+});
+
+/* ---------- leave a message or drawing for Sammi ---------- */
+const PAD = { strokes: [], cur: null, color: '#111111', size: 4 };
+const PAD_COLORS = [['#111111', 'black'], ['#c8312b', 'red'], ['#2846a3', 'blue'], ['#3d7a4a', 'green'], ['#e2b53b', 'yellow'], ['#e58fa0', 'pink'], ['#8a5a3b', 'brown']];
+function openMsg() { $('#mStatus').textContent = ''; $('#mSend').disabled = false; drawPad(); buildPadTools(); }
+function buildPadTools() {
+  const box = $('#mColors'); box.textContent = '';
+  for (const [c, nm] of PAD_COLORS) box.append(el('button', { type: 'button', 'aria-label': nm, 'aria-pressed': String(PAD.color === c), style: 'background:' + c, onclick: () => { PAD.color = c; buildPadTools(); } }));
+  $('#mThin').setAttribute('aria-pressed', String(PAD.size === 4)); $('#mThick').setAttribute('aria-pressed', String(PAD.size === 12));
+}
+function drawPad() {
+  const c = $('#mPad'), g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.lineCap = g.lineJoin = 'round';
+  for (const s of [...PAD.strokes, PAD.cur].filter(Boolean)) {
+    g.strokeStyle = s.c; g.lineWidth = s.w; g.beginPath();
+    s.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    if (s.p.length === 1) g.lineTo(s.p[0][0] + .1, s.p[0][1]);
+    g.stroke();
+  }
+}
+{
+  const c = $('#mPad');
+  const pt = e => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; };
+  c.addEventListener('pointerdown', e => { e.preventDefault(); c.setPointerCapture(e.pointerId); PAD.cur = { c: PAD.color, w: PAD.size, p: [pt(e)] }; drawPad(); });
+  c.addEventListener('pointermove', e => { if (!PAD.cur) return; PAD.cur.p.push(pt(e)); drawPad(); });
+  const end = () => { if (PAD.cur) { PAD.strokes.push(PAD.cur); PAD.cur = null; drawPad(); } };
+  c.addEventListener('pointerup', end); c.addEventListener('pointercancel', end);
+}
+$('#mThin').addEventListener('click', () => { PAD.size = 4; buildPadTools(); });
+$('#mThick').addEventListener('click', () => { PAD.size = 12; buildPadTools(); });
+$('#mUndo').addEventListener('click', () => { PAD.strokes.pop(); drawPad(); });
+$('#mClear').addEventListener('click', () => { PAD.strokes = []; drawPad(); });
+$('#mSkip').addEventListener('click', showBye);
+$('#mBack').addEventListener('click', () => enterGame());
+function padImage() {
+  if (!PAD.strokes.length) return '';
+  const c = $('#mPad');
+  for (const q of [.8, .6, .4]) { let u = c.toDataURL('image/webp', q); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/jpeg', q); if (u.length < 170000) return u; }
+  return '';
+}
+async function sendNote(name, text, img) {
+  if (!S.db || !S.canWrite || !S.uid) throw { code: 'not_granted' };
+  const ref = S.db.doc('notes/' + S.uid), cur = await ref.get();
+  const items = cur.exists && Array.isArray(cur.data().items) ? cur.data().items.slice(-7) : [];
+  items.push({ id: rid(), t: Date.now(), text, img });
+  await ref.set({ name: name || 'Visitor', items });
+}
+$('#mSend').addEventListener('click', async () => {
+  const text = $('#mText').value.trim().slice(0, 1500), img = padImage();
+  if (!text && !img) { $('#mStatus').textContent = 'Write a message or draw something first — or skip.'; return; }
+  $('#mSend').disabled = true; $('#mStatus').textContent = 'Sending…';
+  try {
+    await sendNote(S.me.name, text, img);
+    $('#mText').value = ''; PAD.strokes = []; drawPad();
+    showBye();
+  } catch (e) {
+    $('#mSend').disabled = false;
+    $('#mStatus').textContent = (e && e.code === 'quota_exceeded') ? 'The guestbook is full, so this couldn’t be sent.' : 'This couldn’t be sent — only invited, signed-in visitors can leave Sammi a note.';
+  }
+});
+/* creator inbox */
+let inboxDocs = [];
+function startInbox() {
+  if (!S.db || !isCreator() || inboxOn) return; inboxOn = true;
+  $('#cInbox').hidden = false;
+  S.db.collection('notes').onSnapshot(snap => {
+    inboxDocs = snap.docs.map(d => ({ id: d.id, ...(d.data() || {}) }));
+    let n = 0; for (const d of inboxDocs) n += Array.isArray(d.items) ? d.items.length : 0;
+    $('#cInbox').textContent = `Messages for you (${n})`;
+    if (!$('#inbox').hidden) renderInbox();
+  }, () => {});
+}
+function renderInbox() {
+  const ol = $('#iList'); ol.textContent = '';
+  const all = [];
+  for (const d of inboxDocs) for (const it of (Array.isArray(d.items) ? d.items : [])) if (it && typeof it === 'object') all.push({ name: str(d.name, 32) || 'Visitor', t: num(it.t, 0, 9e15, 0), text: str(it.text, 1500), img: typeof it.img === 'string' && /^data:image\/(webp|jpeg|png);base64,/.test(it.img) ? it.img : '' });
+  all.sort((a, b) => b.t - a.t);
+  if (!all.length) ol.append(el('li', { class: 'empty', text: 'No messages yet.' }));
+  for (const m of all) ol.append(el('li', {}, [el('b', { text: m.name }), el('time', { text: fmtAgo(m.t) }), m.text ? el('p', { text: m.text }) : null, m.img ? el('img', { src: m.img, alt: 'Drawing from ' + m.name }) : null]));
+}
+$('#cInbox').addEventListener('click', () => { $('#inbox').hidden = false; renderInbox(); });
+$('#iClose').addEventListener('click', () => { $('#inbox').hidden = true; });
+$('#inbox').addEventListener('click', e => { if (e.target.id === 'inbox') $('#inbox').hidden = true; });
+
+/* ---------- group photo ---------- */
+const PLACEHOLDER_BD_UNUSED = (() => {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000"><rect width="1600" height="1000" fill="#f6f6f4"/><rect y="700" width="1600" height="300" fill="#ececea"/><circle cx="1210" cy="610" r="90" fill="#ffffff" stroke="#e2e2df" stroke-width="2"/><rect x="250" y="540" width="160" height="160" fill="#ffffff" stroke="#e2e2df" stroke-width="2"/><rect x="760" y="420" width="70" height="280" fill="#ffffff" stroke="#e2e2df" stroke-width="2"/><ellipse cx="1210" cy="705" rx="95" ry="10" fill="#000" opacity=".05"/><ellipse cx="330" cy="705" rx="100" ry="10" fill="#000" opacity=".05"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+})();
+let myPhoto = null, photoDirty = false;
+function openPhoto() {
+  const p = S.me.photo;
+  myPhoto = p ? { ...p } : { x: 20 + Math.random() * 60, y: 78 + Math.random() * 14, s: 1, tilt: 0, emote: '', t: 0 };
+  photoDirty = !p;
+  buildEmoPicker(); refreshPhoto(true);
+  $('#saveStatus').textContent = p ? 'Saved' : 'Not saved yet.';
+}
+function buildEmoPicker() {
+  const box = $('#pEmo'); box.textContent = '';
+  for (const e of ['', ...EMOTES]) box.append(el('button', { type: 'button', 'aria-pressed': String(myPhoto.emote === e), 'aria-label': e ? 'Hold ' + e : 'No emote', text: e || 'None', onclick: () => { myPhoto.emote = e; markDirty(); buildEmoPicker(); refreshPhoto(true); } }));
+}
+function markDirty() { photoDirty = true; $('#saveStatus').textContent = 'Unsaved changes'; }
+$('#pSave').addEventListener('click', () => {
+  S.me.photo = { ...myPhoto, s: 1, t: Date.now() }; photoDirty = false; saveMe();
+  $('#saveStatus').textContent = 'Saved';
+  setTimeout(() => { if (S.screen !== 'photo') return; enterGame(); toast((S.canWrite && S.db) ? 'You’re in the group picture!' : 'Your spot is saved in this browser.'); }, 300);
+});
+$('#againBtn').addEventListener('click', () => { show('entry'); $('#nameIn').value = S.me.name; buildParts(); if (prevAv) paintAvatar(prevAv, S.me.colors); });
+$('#byePhoto').addEventListener('click', () => { show('photo'); openPhoto(); });
+function showBye() {
+  $('#byeHat').src = portrait(S.me.colors);
+  $('#byeText').textContent = S.me.photo
+    ? 'You’ve left the reception. Your hat is saved in the group picture. Thanks for coming to Sammi’s Digital Exhibition!'
+    : 'You’ve left the reception. Thanks for coming to Sammi’s Digital Exhibition!';
+  show('bye');
+}
+let bdKey = null;
+function refreshPhoto(force) {
+  if ((S.screen !== 'photo' && !force) || photoDrag) return;
+  const img = $('#backdrop'), want = bdSrc();
+  if (bdKey !== want) { bdKey = want; img.onload = () => { if (img.naturalWidth) $('#pcol').style.setProperty('--ar', (img.naturalWidth / img.naturalHeight).toFixed(4)); }; img.src = want; }
+  const box = $('#people'); box.textContent = '';
+  const ppl = [];
+  for (const [uid, v] of S.visitors) {
+    if (uid === S.uid) continue;
+    if (v.photo && v.name) ppl.push({ uid, v, p: v.photo });
+  }
+  if (myPhoto && S.screen === 'photo') ppl.push({ uid: S.uid, v: cleanVisitor(S.me), p: myPhoto, mine: true });
+  ppl.sort((a, b) => a.p.y - b.p.y);
+  for (const { v, p, mine } of ppl) {
+    const d = el('div', { class: 'person' + (mine ? ' mine' : '') + (mine && photoDirty ? ' unsaved' : '') }, [
+      el('img', { src: portrait(v.colors), alt: '' }), el('span', { class: 'nm', text: (v.name || 'Visitor') + (mine ? ' (you)' : '') }),
+      p.emote ? el('span', { class: 'he', text: p.emote }) : null
+    ]);
+    d.style.cssText = `left:${p.x}%;top:${p.y}%;width:${(10 * p.s).toFixed(2)}%;transform:translate(-50%,-100%) rotate(${p.tilt}deg);z-index:${Math.round(p.y * 10)}`;
+    if (mine) { bindDrag(d); d.append(rotHandle(d)); }
+    box.append(d);
+  }
+}
+let photoDrag = false;
+const setRot = d => { d.style.transform = `translate(-50%,-100%) rotate(${myPhoto.tilt}deg)`; };
+function rotHandle(d) {
+  const b = el('button', { type: 'button', class: 'rot', 'aria-label': 'Rotate your hat (or use arrow keys)', text: '↻' });
+  b.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); b.setPointerCapture(e.pointerId); photoDrag = true;
+    const st = $('#stage').getBoundingClientRect();
+    const ax = st.left + st.width * myPhoto.x / 100, ay = st.top + st.height * myPhoto.y / 100;
+    const ang = ev => Math.atan2(ev.clientX - ax, ay - ev.clientY) * 180 / Math.PI;
+    const a0 = ang(e), t0 = myPhoto.tilt;
+    const mv = ev => { let t = t0 + ang(ev) - a0; t = ((t + 540) % 360) - 180; myPhoto.tilt = Math.round(t); setRot(d); };
+    const up = () => { b.removeEventListener('pointermove', mv); b.removeEventListener('pointerup', up); b.removeEventListener('pointercancel', up); photoDrag = false; markDirty(); refreshPhoto(true); };
+    b.addEventListener('pointermove', mv); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up);
+  });
+  b.addEventListener('keydown', e => {
+    const k = e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0; if (!k) return;
+    e.preventDefault(); myPhoto.tilt = ((myPhoto.tilt + k + 540) % 360) - 180; setRot(d); markDirty();
+  });
+  return b;
+}
+function bindDrag(d) {
+  d.addEventListener('pointerdown', e => {
+    if (e.target.closest('.rot')) return;
+    e.preventDefault(); d.setPointerCapture(e.pointerId); d.classList.add('drag'); photoDrag = true;
+    const st = $('#stage').getBoundingClientRect();
+    const mv = ev => {
+      myPhoto.x = clamp((ev.clientX - st.left) / st.width * 100, 3, 97);
+      myPhoto.y = clamp((ev.clientY - st.top) / st.height * 100 + 6, 22, 100);
+      d.style.left = myPhoto.x + '%'; d.style.top = myPhoto.y + '%'; d.style.zIndex = Math.round(myPhoto.y * 10);
+    };
+    const up = () => { d.removeEventListener('pointermove', mv); d.removeEventListener('pointerup', up); d.removeEventListener('pointercancel', up); photoDrag = false; markDirty(); refreshPhoto(true); };
+    d.addEventListener('pointermove', mv); d.addEventListener('pointerup', up); d.addEventListener('pointercancel', up);
+  });
+}
+
+/* ---------- boot ---------- */
+buildParts(); refreshTitles(); initPreview(); requestAnimationFrame(tick);
+if (!S.creatorMode && Date.now() < OPEN_AT) startLanding(); else show('entry');
+if (document.fonts) document.fonts.ready.then(() => { drawAbout(); scheduleMural(); });
+connect().catch(e => { console.warn(e); $('#entryNote').textContent = ''; });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // CHANGE THIS to the Google account you use for creator mode (same as CREATOR_EMAIL in firebase-config.js)
+    function isCreator() { return request.auth != null && request.auth.token.email == "you@example.com"; }
+    function isMe(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // titles, descriptions, About text: everyone reads, only you write
+    match /gallery/{doc} { allow read: if true; allow write: if isCreator(); }
+
+    // each visitor's name, hat, comments, reactions and group-picture spot: everyone reads, each writes their own, you can moderate
+    match /visitors/{uid} { allow read: if true; allow write: if isMe(uid) || isCreator(); }
+
+    // messages for you: only the sender and you can read them
+    match /notes/{uid} { allow read: if isMe(uid) || isCreator(); allow write: if isMe(uid); allow delete: if isCreator(); }
+  }
+}
